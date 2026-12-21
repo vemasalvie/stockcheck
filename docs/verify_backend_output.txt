@@ -1,0 +1,20 @@
+﻿{
+  "result": "PASS",
+  "python": "3.13.11",
+  "django": "5.2.20",
+  "seed_units": 555,
+  "history_after_sale_and_restock": 38,
+  "restart_persistence": "PASS",
+  "schema_roundtrip": "PASS",
+  "seed_rerun_no_duplicates": "PASS",
+  "simulation_request_ms": [
+    17.08,
+    16.03,
+    15.9,
+    15.63,
+    15.28
+  ],
+  "second_laptop": "NOT TESTED",
+  "python_3_13": "NOT TESTED",
+  "browser_pages_and_offline": "NOT TESTED"
+}

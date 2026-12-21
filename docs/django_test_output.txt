@@ -1,0 +1,137 @@
+﻿.\.venv\Scripts\python.exe : Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+At line:1 char:1
++ .\.venv\Scripts\python.exe backend\dev.py test inventory.tests --verb ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Creating test d...che=shared')...:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+Found 46 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: rest_framework
+  Apply all migrations: auth, contenttypes, inventory
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0001_initial... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+test_analytics_endpoints_require_authentication 
+(inventory.tests.test_analytics_api.SeedAndAnalyticsTests.test_analytics_endpoints_require_authentication) ... Unauthorized: /api/dashboard
+Unauthorized: /api/simulate
+ok
+test_dashboard_matches_pdf_seed_contract 
+(inventory.tests.test_analytics_api.SeedAndAnalyticsTests.test_dashboard_matches_pdf_seed_contract) ... ok
+test_empty_inventory_has_zero_totals_and_empty_lists 
+(inventory.tests.test_analytics_api.SeedAndAnalyticsTests.test_empty_inventory_has_zero_totals_and_empty_lists) ... ok
+test_f17_simulate_matches_contract_and_writes_nothing 
+(inventory.tests.test_analytics_api.SeedAndAnalyticsTests.test_f17_simulate_matches_contract_and_writes_nothing) ... ok
+test_f21_seed_final_stocks_are_not_subtracted_twice 
+(inventory.tests.test_analytics_api.SeedAndAnalyticsTests.test_f21_seed_final_stocks_are_not_subtracted_twice) ... ok
+test_inactive_product_simulation_is_400_and_dashboard_omits_it 
+(inventory.tests.test_analytics_api.SeedAndAnalyticsTests.test_inactive_product_simulation_is_400_and_dashboard_omits_it) ... Bad Request: 
+/api/simulate
+ok
+test_new_product_has_no_forecast_in_dashboard_and_both_simulation_blocks 
+(inventory.tests.test_analytics_api.SeedAndAnalyticsTests.test_new_product_has_no_forecast_in_dashboard_and_both_simulation_blocks) ... ok
+test_seed_rerun_refuses_without_changing_existing_data 
+(inventory.tests.test_analytics_api.SeedAndAnalyticsTests.test_seed_rerun_refuses_without_changing_existing_data) ... ok
+test_simulator_rejects_unknown_and_out_of_range_fields 
+(inventory.tests.test_analytics_api.SeedAndAnalyticsTests.test_simulator_rejects_unknown_and_out_of_range_fields) ... Bad Request: 
+/api/simulate
+Bad Request: /api/simulate
+Bad Request: /api/simulate
+Bad Request: /api/simulate
+Bad Request: /api/simulate
+Bad Request: /api/simulate
+Bad Request: /api/simulate
+Bad Request: /api/simulate
+Not Found: /api/simulate
+ok
+test_zero_demand_simulation_has_null_days_remaining 
+(inventory.tests.test_analytics_api.SeedAndAnalyticsTests.test_zero_demand_simulation_has_null_days_remaining) ... ok
+test_blocked_user_cannot_login_or_reuse_token_after_unblock 
+(inventory.tests.test_api.AuthenticationTests.test_blocked_user_cannot_login_or_reuse_token_after_unblock) ... ok
+test_f01_register_normalizes_email_and_stores_bcrypt 
+(inventory.tests.test_api.AuthenticationTests.test_f01_register_normalizes_email_and_stores_bcrypt) ... ok
+test_f02_email_duplicate_is_case_insensitive (inventory.tests.test_api.AuthenticationTests.test_f02_email_duplicate_is_case_insensitive) 
+... ok
+test_f03_login_returns_60_minute_token (inventory.tests.test_api.AuthenticationTests.test_f03_login_returns_60_minute_token) ... ok
+test_f04_unknown_email_and_wrong_password_are_401 
+(inventory.tests.test_api.AuthenticationTests.test_f04_unknown_email_and_wrong_password_are_401) ... ok
+test_f05_missing_invalid_and_expired_tokens_are_401 
+(inventory.tests.test_api.AuthenticationTests.test_f05_missing_invalid_and_expired_tokens_are_401) ... ok
+test_f07_logout_revokes_multiple_tokens (inventory.tests.test_api.AuthenticationTests.test_f07_logout_revokes_multiple_tokens) ... ok
+test_f22_registration_cannot_set_role_or_status 
+(inventory.tests.test_api.AuthenticationTests.test_f22_registration_cannot_set_role_or_status) ... ok
+test_f08_category_full_crud (inventory.tests.test_api.CatalogTests.test_f08_category_full_crud) ... ok
+test_f09_supplier_full_crud_and_lead_validation (inventory.tests.test_api.CatalogTests.test_f09_supplier_full_crud_and_lead_validation) 
+... ok
+test_f10_product_full_crud_and_edit_cannot_change_stock 
+(inventory.tests.test_api.CatalogTests.test_f10_product_full_crud_and_edit_cannot_change_stock) ... ok
+test_f11_referenced_category_and_supplier_are_protected 
+(inventory.tests.test_api.CatalogTests.test_f11_referenced_category_and_supplier_are_protected) ... ok
+test_f12_search_and_filters (inventory.tests.test_api.CatalogTests.test_f12_search_and_filters) ... ok
+test_f19_delete_product_with_history_deactivates (inventory.tests.test_api.CatalogTests.test_f19_delete_product_with_history_deactivates) 
+... ok
+test_f23_f24_f25_both_roles_can_read_one_and_missing_returns_404 
+(inventory.tests.test_api.CatalogTests.test_f23_f24_f25_both_roles_can_read_one_and_missing_returns_404) ... ok
+test_admin_can_manage_another_account_without_exposing_password 
+(inventory.tests.test_api.ProfileAndRolesTests.test_admin_can_manage_another_account_without_exposing_password) ... ok
+test_f06_staff_cannot_manage_catalog_or_accounts 
+(inventory.tests.test_api.ProfileAndRolesTests.test_f06_staff_cannot_manage_catalog_or_accounts) ... ok
+test_f26_name_persists_across_login_for_both_roles 
+(inventory.tests.test_api.ProfileAndRolesTests.test_f26_name_persists_across_login_for_both_roles) ... ok
+test_f27_extra_fields_reject_entire_profile_update 
+(inventory.tests.test_api.ProfileAndRolesTests.test_f27_extra_fields_reject_entire_profile_update) ... ok
+test_f28_profile_name_boundaries (inventory.tests.test_api.ProfileAndRolesTests.test_f28_profile_name_boundaries) ... ok
+test_last_active_admin_is_protected (inventory.tests.test_api.ProfileAndRolesTests.test_last_active_admin_is_protected) ... ok
+test_f06_user_id_rejected_and_mine_filters_by_logged_in_user 
+(inventory.tests.test_api.TransactionTests.test_f06_user_id_rejected_and_mine_filters_by_logged_in_user) ... ok
+test_f13_sale_and_f15_restock (inventory.tests.test_api.TransactionTests.test_f13_sale_and_f15_restock) ... ok
+test_f14_overselling_changes_nothing (inventory.tests.test_api.TransactionTests.test_f14_overselling_changes_nothing) ... ok
+test_f16_quantity_must_be_a_positive_json_integer 
+(inventory.tests.test_api.TransactionTests.test_f16_quantity_must_be_a_positive_json_integer) ... ok
+test_inactive_and_missing_product_do_not_change_stock 
+(inventory.tests.test_api.TransactionTests.test_inactive_and_missing_product_do_not_change_stock) ... ok
+test_nfr04_foreign_keys_and_quantity_constraints_are_enforced 
+(inventory.tests.test_api.TransactionTests.test_nfr04_foreign_keys_and_quantity_constraints_are_enforced) ... ok
+test_nfr04_history_failure_rolls_back_stock_and_nfr08_returns_json_500 
+(inventory.tests.test_api.TransactionTests.test_nfr04_history_failure_rolls_back_stock_and_nfr08_returns_json_500) ... Unhandled API 
+exception: RuntimeError
+ok
+test_saved_transactions_have_no_edit_or_delete_route 
+(inventory.tests.test_api.TransactionTests.test_saved_transactions_have_no_edit_or_delete_route) ... ok
+test_all_24_protected_operations_require_a_token 
+(inventory.tests.test_protection.ProtectedRouteTests.test_all_24_protected_operations_require_a_token) ... ok
+test_trailing_slash_is_not_redirected_and_error_is_json 
+(inventory.tests.test_protection.ProtectedRouteTests.test_trailing_slash_is_not_redirected_and_error_is_json) ... ok
+test_literal_values_and_process_precedence 
+(inventory.tests.test_seed_controls.EnvironmentFileTests.test_literal_values_and_process_precedence) ... ok
+test_both_demo_flags_are_required (inventory.tests.test_seed_controls.SeedControlTests.test_both_demo_flags_are_required) ... ok
+test_missing_environment_credentials_leave_database_empty 
+(inventory.tests.test_seed_controls.SeedControlTests.test_missing_environment_credentials_leave_database_empty) ... ok
+test_seed_reads_admin_identity_from_environment 
+(inventory.tests.test_seed_controls.SeedControlTests.test_seed_reads_admin_identity_from_environment) ... ok
+test_sqlite_foreign_keys_are_enabled (inventory.tests.test_seed_controls.SeedControlTests.test_sqlite_foreign_keys_are_enabled) ... ok
+
+----------------------------------------------------------------------
+Ran 46 tests in 0.898s
+
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+
+  Applying inventory.0001_initial... OK
+System check identified no issues (0 silenced).
