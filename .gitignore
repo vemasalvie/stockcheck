@@ -6,3 +6,10 @@ __pycache__/
 instance/*.db
 .vscode/
 pytest-cache-files-*/
+backend/.local/
+backend/*.sqlite3
+backend/*.sqlite3-*
+.runtime/
+*.log
+/SUBMISSION_README.md
+/release/
