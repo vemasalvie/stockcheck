@@ -1,0 +1,312 @@
+{
+  "note": "Synthetic demo data for StockCheck. Not a real business.",
+  "history_window": {
+    "start": "2026-12-14",
+    "end": "2026-12-20",
+    "days": 7
+  },
+  "categories": [
+    {
+      "id": 1,
+      "name": "T-shirts"
+    },
+    {
+      "id": 2,
+      "name": "Outerwear"
+    },
+    {
+      "id": 3,
+      "name": "Accessories"
+    }
+  ],
+  "suppliers": [
+    {
+      "id": 1,
+      "name": "Nanjing Cotton Co. (demo)",
+      "contact": "cotton@example.com",
+      "lead_time": 7
+    },
+    {
+      "id": 2,
+      "name": "Jiangsu Apparel Supply (demo)",
+      "contact": "apparel@example.com",
+      "lead_time": 5
+    },
+    {
+      "id": 3,
+      "name": "Suzhou Bag Factory (demo)",
+      "contact": "bags@example.com",
+      "lead_time": 3
+    }
+  ],
+  "products": [
+    {
+      "id": 1,
+      "name": "White T-shirt",
+      "category_id": 1,
+      "supplier_id": 1,
+      "unit_cost_fen": 6000,
+      "current_stock": 100,
+      "buffer_days": 2,
+      "active": true
+    },
+    {
+      "id": 2,
+      "name": "Black T-shirt",
+      "category_id": 1,
+      "supplier_id": 2,
+      "unit_cost_fen": 6000,
+      "current_stock": 150,
+      "buffer_days": 2,
+      "active": true
+    },
+    {
+      "id": 3,
+      "name": "Hoodie",
+      "category_id": 2,
+      "supplier_id": 1,
+      "unit_cost_fen": 9500,
+      "current_stock": 45,
+      "buffer_days": 2,
+      "active": true
+    },
+    {
+      "id": 4,
+      "name": "Tote bag",
+      "category_id": 3,
+      "supplier_id": 3,
+      "unit_cost_fen": 1500,
+      "current_stock": 200,
+      "buffer_days": 2,
+      "active": true
+    },
+    {
+      "id": 5,
+      "name": "Cap",
+      "category_id": 3,
+      "supplier_id": 2,
+      "unit_cost_fen": 2500,
+      "current_stock": 60,
+      "buffer_days": 2,
+      "active": true
+    }
+  ],
+  "transactions": [
+    {
+      "product_id": 1,
+      "type": "SALE",
+      "quantity": 17,
+      "transaction_date": "2026-12-14"
+    },
+    {
+      "product_id": 1,
+      "type": "SALE",
+      "quantity": 14,
+      "transaction_date": "2026-12-15"
+    },
+    {
+      "product_id": 1,
+      "type": "SALE",
+      "quantity": 15,
+      "transaction_date": "2026-12-16"
+    },
+    {
+      "product_id": 1,
+      "type": "SALE",
+      "quantity": 16,
+      "transaction_date": "2026-12-17"
+    },
+    {
+      "product_id": 1,
+      "type": "SALE",
+      "quantity": 13,
+      "transaction_date": "2026-12-18"
+    },
+    {
+      "product_id": 1,
+      "type": "SALE",
+      "quantity": 16,
+      "transaction_date": "2026-12-19"
+    },
+    {
+      "product_id": 1,
+      "type": "SALE",
+      "quantity": 14,
+      "transaction_date": "2026-12-20"
+    },
+    {
+      "product_id": 2,
+      "type": "SALE",
+      "quantity": 12,
+      "transaction_date": "2026-12-14"
+    },
+    {
+      "product_id": 2,
+      "type": "SALE",
+      "quantity": 9,
+      "transaction_date": "2026-12-15"
+    },
+    {
+      "product_id": 2,
+      "type": "SALE",
+      "quantity": 10,
+      "transaction_date": "2026-12-16"
+    },
+    {
+      "product_id": 2,
+      "type": "SALE",
+      "quantity": 11,
+      "transaction_date": "2026-12-17"
+    },
+    {
+      "product_id": 2,
+      "type": "SALE",
+      "quantity": 8,
+      "transaction_date": "2026-12-18"
+    },
+    {
+      "product_id": 2,
+      "type": "SALE",
+      "quantity": 11,
+      "transaction_date": "2026-12-19"
+    },
+    {
+      "product_id": 2,
+      "type": "SALE",
+      "quantity": 9,
+      "transaction_date": "2026-12-20"
+    },
+    {
+      "product_id": 3,
+      "type": "SALE",
+      "quantity": 8,
+      "transaction_date": "2026-12-14"
+    },
+    {
+      "product_id": 3,
+      "type": "SALE",
+      "quantity": 5,
+      "transaction_date": "2026-12-15"
+    },
+    {
+      "product_id": 3,
+      "type": "SALE",
+      "quantity": 6,
+      "transaction_date": "2026-12-16"
+    },
+    {
+      "product_id": 3,
+      "type": "SALE",
+      "quantity": 7,
+      "transaction_date": "2026-12-17"
+    },
+    {
+      "product_id": 3,
+      "type": "SALE",
+      "quantity": 4,
+      "transaction_date": "2026-12-18"
+    },
+    {
+      "product_id": 3,
+      "type": "SALE",
+      "quantity": 7,
+      "transaction_date": "2026-12-19"
+    },
+    {
+      "product_id": 3,
+      "type": "SALE",
+      "quantity": 5,
+      "transaction_date": "2026-12-20"
+    },
+    {
+      "product_id": 4,
+      "type": "SALE",
+      "quantity": 17,
+      "transaction_date": "2026-12-14"
+    },
+    {
+      "product_id": 4,
+      "type": "SALE",
+      "quantity": 14,
+      "transaction_date": "2026-12-15"
+    },
+    {
+      "product_id": 4,
+      "type": "SALE",
+      "quantity": 15,
+      "transaction_date": "2026-12-16"
+    },
+    {
+      "product_id": 4,
+      "type": "RESTOCK",
+      "quantity": 50,
+      "transaction_date": "2026-12-17"
+    },
+    {
+      "product_id": 4,
+      "type": "SALE",
+      "quantity": 16,
+      "transaction_date": "2026-12-17"
+    },
+    {
+      "product_id": 4,
+      "type": "SALE",
+      "quantity": 13,
+      "transaction_date": "2026-12-18"
+    },
+    {
+      "product_id": 4,
+      "type": "SALE",
+      "quantity": 16,
+      "transaction_date": "2026-12-19"
+    },
+    {
+      "product_id": 4,
+      "type": "SALE",
+      "quantity": 14,
+      "transaction_date": "2026-12-20"
+    },
+    {
+      "product_id": 5,
+      "type": "SALE",
+      "quantity": 9,
+      "transaction_date": "2026-12-14"
+    },
+    {
+      "product_id": 5,
+      "type": "SALE",
+      "quantity": 6,
+      "transaction_date": "2026-12-15"
+    },
+    {
+      "product_id": 5,
+      "type": "SALE",
+      "quantity": 7,
+      "transaction_date": "2026-12-16"
+    },
+    {
+      "product_id": 5,
+      "type": "SALE",
+      "quantity": 8,
+      "transaction_date": "2026-12-17"
+    },
+    {
+      "product_id": 5,
+      "type": "SALE",
+      "quantity": 5,
+      "transaction_date": "2026-12-18"
+    },
+    {
+      "product_id": 5,
+      "type": "SALE",
+      "quantity": 8,
+      "transaction_date": "2026-12-19"
+    },
+    {
+      "product_id": 5,
+      "type": "SALE",
+      "quantity": 6,
+      "transaction_date": "2026-12-20"
+    }
+  ]
+}
