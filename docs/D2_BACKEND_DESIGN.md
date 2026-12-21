@@ -246,11 +246,12 @@ Omitted overrides use the product/supplier's real values. Response:
 }
 ```
 
-The adapter renames the engine's demand key to `daily_demand` in both blocks and
-does not return inventory value in simulation blocks. A product with incomplete
-history returns NO_FORECAST and null days_remaining in both blocks, as the PDF
-explicitly specifies. No products gives zero dashboard totals and empty product
-and chart arrays; `history_window` is null if there is no transaction date.
+Both simulation blocks use `daily_demand` and exclude inventory value.
+Risk status follows the SRS: stock = 0 returns OUT_OF_STOCK, even with
+incomplete history. Stock > 0 with incomplete history returns NO_FORECAST.
+With incomplete history, days_remaining is null.
+No products gives zero dashboard totals and empty product and chart arrays;
+`history_window` is null if there is no transaction date.
 
 The PDF lists choices for team confirmation. This implementation adopts them
 because Tang asked to follow that contract: latest-transaction history end,

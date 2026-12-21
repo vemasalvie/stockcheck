@@ -16,11 +16,11 @@ def test_daily_chart_retains_historical_sales_of_deactivated_products():
     assert result["totals"]["total_units"] == 455
 
 
-def test_missing_history_and_zero_simulated_stock_follow_pdf_contract():
+def test_missing_history_and_zero_simulated_stock_is_out_of_stock():
     payload = seed()
     product = payload["products"][0]
     product["created_at"] = "2026-12-19"
     result = dashboard.build_simulation(product, payload["suppliers"][0], payload["transactions"], {"current_stock": 0})
     assert result["baseline"]["status"] == "NO_FORECAST"
-    assert result["simulated"]["status"] == "NO_FORECAST"
+    assert result["simulated"]["status"] == "OUT_OF_STOCK"
     assert result["simulated"]["days_remaining"] is None
