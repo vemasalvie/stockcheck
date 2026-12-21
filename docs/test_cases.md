@@ -25,6 +25,24 @@ Run: `.\.venv\Scripts\python.exe -m pytest`
 | S02 | Seed stock reconciles with history | Never negative, ends at current stock | PASS |
 | S03 | Seed totals | 555 units, ¥23,775, 2 need attention | PASS |
 
+## Dashboard and simulator logic — `backend/tests/test_dashboard.py`
+Checks `services/dashboard.py` against the examples in the API contract document (no Django needed).
+
+| ID | Case | Expected | Status |
+|---|---|---|---|
+| D01 | History window from seed data | 2026-12-14 to 2026-12-20, 7 days | PASS |
+| D02 | Dashboard totals | 555 units, 2,377,500 fen, 2 need attention, status counts 0/0/1/1/3 | PASS |
+| D03 | White T-shirt row | Every field equals the contract example | PASS |
+| D04 | Daily sales chart data | 63, 48, 53, 58, 43, 58, 48 | PASS |
+| D05 | Deactivated product | Left out of list and totals | PASS |
+| D06 | Product created inside the window | NO_FORECAST, days_remaining null | PASS |
+| D07 | Empty database | Zero totals, empty lists | PASS |
+| D08 | Simulate White T-shirt with lead time 8 | Baseline ROP 135 / shortage 5; simulated ROP 150 / shortage 20 | PASS |
+| D09 | Simulation with extreme inputs | Input data unchanged | PASS |
+| D10 | Demand +20% | Simulated demand 18 per day | PASS |
+| D11 | Invalid simulator fields | DRF-format errors; unknown field rejected | PASS |
+| D12 | Simulate product without history | NO_FORECAST in both blocks | PASS |
+
 ## Functional / integration tests — need Django (Tang) and React (Poom)
 | ID | Test | Expected | Req | Status |
 |---|---|---|---|---|
