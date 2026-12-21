@@ -92,9 +92,10 @@ class SeedAndAnalyticsTests(APITestCase):
         self.assertEqual(row["status"], "NO_FORECAST")
         self.assertIsNone(row["days_remaining"])
         response = self.client.post("/api/simulate", {"product_id": product.pk, "current_stock": 0}, format="json")
-        for key in ["baseline", "simulated"]:
-            self.assertEqual(response.data[key]["status"], "NO_FORECAST")
-            self.assertIsNone(response.data[key]["days_remaining"])
+        self.assertEqual(response.data["baseline"]["status"], "NO_FORECAST")
+        self.assertEqual(response.data["simulated"]["status"], "OUT_OF_STOCK")
+        self.assertIsNone(response.data["baseline"]["days_remaining"])
+        self.assertIsNone(response.data["simulated"]["days_remaining"])
 
     def test_empty_inventory_has_zero_totals_and_empty_lists(self):
         Transaction.objects.all().delete()

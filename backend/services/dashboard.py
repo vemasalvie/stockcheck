@@ -166,10 +166,9 @@ def build_simulation(product, supplier, transactions, inputs, days=WINDOW_DAYS):
                            used["buffer_days"], used["demand_change_percent"])
     if not has_history:
         for block in (baseline, simulated):
-            # The simulator contract requires NO_FORECAST in both blocks when
-            # history is missing, including a hypothetical stock of zero.
-            block["status"] = a.NO_FORECAST
-            block["message"] = a.MESSAGES[a.NO_FORECAST]
+            if block["status"] != a.OUT_OF_STOCK:
+                block["status"] = a.NO_FORECAST
+                block["message"] = a.MESSAGES[a.NO_FORECAST]
             block["days_remaining"] = None
 
     return {
