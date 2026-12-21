@@ -84,12 +84,11 @@ def build_dashboard(products, categories, suppliers, transactions, days=WINDOW_D
                                          a.REORDER, a.SUFFICIENT)}
 
     daily = []
-    if window:
-        active_ids = {p["id"] for p in active}
+    if window and active:
         for i in range(days):
             d = window[0] + timedelta(days=i)
             units = sum(t["quantity"] for t in transactions
-                        if t["type"] == "SALE" and t["product_id"] in active_ids
+                        if t["type"] == "SALE"
                         and t["transaction_date"] == d.isoformat())
             daily.append({"date": d.isoformat(), "units": units})
 
@@ -167,9 +166,10 @@ def build_simulation(product, supplier, transactions, inputs, days=WINDOW_DAYS):
                            used["buffer_days"], used["demand_change_percent"])
     if not has_history:
         for block in (baseline, simulated):
-            if block["status"] != a.OUT_OF_STOCK:
-                block["status"] = a.NO_FORECAST
-                block["message"] = a.MESSAGES[a.NO_FORECAST]
+            # The simulator contract requires NO_FORECAST in both blocks when
+            # history is missing, including a hypothetical stock of zero.
+            block["status"] = a.NO_FORECAST
+            block["message"] = a.MESSAGES[a.NO_FORECAST]
             block["days_remaining"] = None
 
     return {
