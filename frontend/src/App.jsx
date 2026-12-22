@@ -5,6 +5,7 @@ import MainLayout from './layouts/MainLayout'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import Dashboard from './pages/Dashboard'
+import Catalog from './pages/Catalog'
 import Profile from './pages/Profile'
 import Users from './pages/Users'
 
@@ -18,6 +19,9 @@ export default function App() {
           <Route element={<ProtectedRoute />}>
             <Route element={<MainLayout />}>
               <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/products" element={<Catalog key="products" resource="products" />} />
+              <Route path="/categories" element={<Catalog key="categories" resource="categories" />} />
+              <Route path="/suppliers" element={<Catalog key="suppliers" resource="suppliers" />} />
               <Route path="/profile" element={<Profile />} />
               <Route element={<ProtectedRoute adminOnly />}>
                 <Route path="/users" element={<Users />} />
