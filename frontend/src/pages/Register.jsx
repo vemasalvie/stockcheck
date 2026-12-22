@@ -43,7 +43,7 @@ export default function Register() {
         <input id="register-password" type="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} minLength={8} required />
         <span className="muted small">At least 8 characters.</span>
         <FieldError error={error} field="password" />
-        <FormError error={error} />
+        <FormError error={error} fieldNames={['name', 'email', 'password']} />
         <button className="button button-primary" disabled={busy}>{busy ? 'Creating account…' : 'Create account'}</button>
       </form>
       <p className="auth-switch">Already have an account? <Link to="/login">Sign in</Link></p>

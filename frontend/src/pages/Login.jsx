@@ -35,7 +35,7 @@ export default function Login() {
         <label htmlFor="login-password">Password</label>
         <input id="login-password" type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} required />
         <FieldError error={error} field="password" />
-        <FormError error={error} />
+        <FormError error={error} fieldNames={['email', 'password']} />
         <button className="button button-primary" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
       </form>
       <p className="auth-switch">New to StockCheck? <Link to="/register">Create an account</Link></p>
