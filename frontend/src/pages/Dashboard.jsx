@@ -1,17 +1,14 @@
 import { useEffect, useState } from 'react'
-import { AlertTriangle, Boxes, Wallet } from 'lucide-react'
+import { AlertTriangle, Boxes, CalendarDays, RefreshCw, Wallet } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { FormError } from '../components/FieldError'
-
-const money = value => new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'CNY' }).format(value / 100)
-const attention = new Set(['OUT_OF_STOCK', 'STOCKOUT_RISK', 'REORDER'])
-const statusLabels = {
-  OUT_OF_STOCK: 'Out of stock', STOCKOUT_RISK: 'Stockout risk',
-  REORDER: 'Reorder now', SUFFICIENT: 'Sufficient', NO_FORECAST: 'Insufficient data',
-}
+import { formatDay, SalesChart, StockChart, HealthChart } from '../components/dashboard/Charts'
+import ReorderPanel from '../components/dashboard/ReorderPanel'
+import InventoryTable, { money } from '../components/dashboard/InventoryTable'
+import '../styles/dashboard.css'
 
 export default function Dashboard() {
-  const { request, user } = useAuth()
+  const { request } = useAuth()
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -32,23 +29,45 @@ export default function Dashboard() {
     setRevision(value => value + 1)
   }
 
+  const period = data?.history_window
+  const historyLabel = period ? `${formatDay(period.start)} – ${formatDay(period.end)} ${period.end.slice(0, 4)}` : 'No sales history'
   return (
-    <>
-      <div className="page-heading"><div><h1>Inventory overview</h1><p className="muted">Welcome, {user.name}.</p></div><button className="button button-outline" disabled={loading} onClick={refresh}>Refresh</button></div>
-      {loading ? <div className="panel" role="status">Loading inventory…</div> : error ? <div className="panel"><FormError error={error} /><button className="button button-outline" onClick={refresh}>Retry</button></div> : data && <>
-        <div className="metric-grid">
-          <article className="metric metric-blue"><span>Total stock units</span><Boxes size={22} strokeWidth={1.5} /><h2>{data.totals.total_units.toLocaleString()}</h2></article>
-          <article className="metric metric-green"><span>Inventory value</span><Wallet size={22} strokeWidth={1.5} /><h2>{money(data.totals.total_value_fen)}</h2></article>
-          <article className="metric metric-amber"><span>Need attention</span><AlertTriangle size={22} strokeWidth={1.5} /><h2>{data.totals.products_needing_attention}</h2></article>
+    <div className="sc-dashboard">
+      <div className="sc-heading">
+        <h1>Inventory overview</h1>
+        <div className="sc-heading-actions">
+          <span className="sc-period"><CalendarDays size={16} strokeWidth={1.6} />{historyLabel}</span>
+          <button type="button" className="button button-outline sc-refresh" onClick={refresh} disabled={loading}><RefreshCw size={15} strokeWidth={1.6} />Refresh</button>
         </div>
-        <section className="panel"><div className="panel-title"><h2>Restock recommendations</h2>{data.history_window && <span className="muted small">{data.history_window.start} – {data.history_window.end}</span>}</div>
-          {data.products.filter(product => attention.has(product.status)).length === 0 ? <p className="muted">No products currently need attention.</p> :
-            data.products.filter(product => attention.has(product.status)).map(product => <article className="alert-row" key={product.product_id}>
-              <div><span>{product.name}</span><p className="muted small">{product.days_remaining == null ? 'Days remaining unavailable' : `${product.days_remaining} days left`} · {product.lead_time}-day delivery · {product.message}</p></div>
-              <span className={'status-pill ' + product.status}>{statusLabels[product.status]}</span>
-            </article>)}
-        </section>
+      </div>
+      {loading ? <div className="sc-panel" role="status">Loading inventory…</div> : error ? <div className="sc-panel"><FormError error={error} /><button className="button button-outline" onClick={refresh}>Retry</button></div> : data && <>
+        <div className="sc-dashboard-grid">
+          <div className="sc-primary">
+            <div className="sc-metrics">
+              <article className="sc-metric sc-metric-blue"><span className="sc-metric-icon"><Boxes size={25} strokeWidth={1.5} /></span><div><h2>{data.totals.total_units.toLocaleString()}</h2><p>Stock units</p></div></article>
+              <article className="sc-metric sc-metric-green"><span className="sc-metric-icon"><Wallet size={25} strokeWidth={1.5} /></span><div><h2>{money(data.totals.total_value_fen)}</h2><p>Inventory value</p></div></article>
+              <article className="sc-metric sc-metric-amber"><span className="sc-metric-icon"><AlertTriangle size={25} strokeWidth={1.5} /></span><div><h2>{data.totals.products_needing_attention}</h2><p>Need attention</p></div></article>
+            </div>
+            <section className="sc-panel sc-sales">
+              <div className="sc-panel-header"><div className="sc-sales-title"><h2>Daily sales</h2><span className="sc-muted">{data.daily_sales.reduce((sum, row) => sum + row.units, 0)} units sold</span></div><span className="sc-muted">{period ? `${period.days}-day history` : 'No history'}</span></div>
+              <SalesChart sales={data.daily_sales} />
+            </section>
+            <div className="sc-charts-row">
+              <section className="sc-panel sc-stock">
+                <div className="sc-panel-header"><h2>Stock vs reorder point</h2></div>
+                <div className="sc-chart-legend"><span><i className="sc-key-blue" />Current stock</span><span><i className="sc-key-green" />Reorder point</span></div>
+                <StockChart products={data.products} />
+              </section>
+              <section className="sc-panel sc-health-panel">
+                <div className="sc-panel-header"><h2>Stock health</h2></div>
+                <HealthChart counts={data.totals.status_counts} />
+              </section>
+            </div>
+          </div>
+          <ReorderPanel products={data.products} />
+          <InventoryTable products={data.products} />
+        </div>
       </>}
-    </>
+    </div>
   )
 }
