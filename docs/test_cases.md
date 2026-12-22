@@ -3,7 +3,7 @@
 Owner: Alvi (Data + QA). Matches the plan's section 11 (test plan, functional cases, unit results, bug report).
 Status: **PASS** / **FAIL** = executed. **Pending** = not run yet. Tester: Vemas Alvieno Dian Saputra.
 
-## Summary (updated 22 Dec 2026, commit `f4b24c5`, Windows 11, Python 3.13.11)
+## Summary (updated 22 Dec 2026, commit `26d7274`, Windows 11, Python 3.13.11)
 | Suite | Result | Evidence |
 |---|---|---|
 | Calculation / unit tests (pytest, `backend/tests`) | **30 passed** (16 analytics + 2 contract edges + 12 dashboard) | `docs/unit_test_output.txt` |
@@ -11,10 +11,10 @@ Status: **PASS** / **FAIL** = executed. **Pending** = not run yet. Tester: Vemas
 | Real-HTTP check (`backend/verify_backend.py`) | PASS (restart, schema round trip, seed rerun) | `docs/verify_backend_output.txt` |
 | Functional cases F01–F28 | **27 PASS, 1 Pending** (F21 needs the final ZIP) | Django test names below |
 | Second-laptop fresh clone + backend-only offline check (API, no browser) | PASS | see F21a and NFR07 |
-| Frontend browser checks, rounds 1–3 (login, roles, profile, dashboard, catalog) | **30 PASS, 0 FAIL** | see "Frontend checks — browser" |
+| Frontend browser checks, rounds 1–4 (login, roles, profile, dashboard, catalog, transactions, simulator, users) | **44 PASS, 1 FAIL** (T6 double-click, bug B05 open) | see "Frontend checks — browser" |
 | Final offline test with the React frontend (browser, chart) | Pending | NFR07, after frontend integration |
 
-F21 (final ZIP installation) stays Pending until the real ZIP is tested; the fresh-clone test is recorded separately as F21a. Transactions and simulator pages are not built yet; their browser checks (T1–T7, S1–S4, P4–P5, L6) stay Pending until those pages are merged.
+F21 (final ZIP installation) stays Pending until the real ZIP is tested; the fresh-clone test is recorded separately as F21a. All pages are built (PR #19). Remaining: the B05 and B06 fixes with retest, and the final offline browser test (NFR07) from the ZIP.
 
 ## Unit tests — `backend/tests/test_analytics.py`
 Run: `.\.venv\Scripts\python.exe -m pytest`
@@ -118,7 +118,7 @@ Windows 11, Chrome, Node 24.12.0, fresh `seed_demo` database. Tester: Vemas Alvi
 | E2 | Start Django, press Retry | Data comes back | PASS |
 
 Minor (not blocking): on a duplicate email the same message also appears in the form error box.
-Items not testable in round 1 were covered in rounds 2–3 below, except transactions, simulator, P4–P5, L6 and the NFR07 browser test.
+Items not testable in round 1 were covered in rounds 2–4 below, except the NFR07 browser test, which runs from the final ZIP.
 
 ### Round 2: dashboard charts, loading and performance — 22 Dec 2026, commits `85e1452` / `d9bebff`
 Windows 11, Chrome DevTools, fresh `seed_demo` database, demo ADMIN. Tester: Vemas Alvieno Dian Saputra.
@@ -152,15 +152,38 @@ Windows 11, Chrome, fresh `seed_demo` database. Tester: Vemas Alvieno Dian Saput
 
 C5 confirmed from the form and the PR #17 code (`createOnly` initial stock). Database reset with `seed_demo` after C7.
 
+### Round 4: PR #19 transactions, simulator, users and bug retests — 22 Dec 2026, `main` `26d7274`
+Windows 11, Chrome, fresh `seed_demo` database. Tester: Vemas Alvieno Dian Saputra.
+
+| ID | Check | Result | Status |
+|---|---|---|---|
+| S1 | Simulator, White T-shirt, blank fields | 15 units/day, 6.7 days, lead-time demand 105, safety stock 30, reorder point 135, shortage 5, Stockout risk | PASS |
+| S2 | Demand change +20% | Simulated 18 units/day, 5.6 days, reorder point 162, shortage 26 | PASS |
+| S3 | Lead time 8 | Simulated reorder point 150, shortage 20 | PASS |
+| S4 | Products after simulations | All stocks unchanged (White T-shirt 100); page says "No inventory records were changed" | PASS |
+| T1 | Restock White T-shirt 5 | "Restock recorded successfully."; stock 100 → 105; history row +5 | PASS |
+| T2 | Sale White T-shirt 3 | "Sale recorded successfully."; stock falls by 3 per sale | PASS |
+| T3 | Sale Hoodie 1000 (stock 45) | "Quantity would take stock outside the permitted range."; Record button disabled; stock stays 45 | PASS |
+| T4 | History filter: Hoodie | 7 rows, 14–20 Dec, Hoodie only | PASS |
+| T5 | USER (Staff D): sell 1 Cap, tick "My transactions only" | Sale works (Cap 60 → 59); 1 row, recorded by Staff D; no Users menu | PASS |
+| T6 | Fast double click on Record sale | Two identical sales saved (stock fell by 6 instead of 3) | **FAIL** (B05) |
+| P4 | ADMIN blocks Staff D, then Staff D signs in | Status "Blocked"; sign-in refused ("Invalid email or password.") | PASS |
+| P5 | Block or demote the only admin | "The last active administrator cannot be demoted or blocked." | PASS |
+| R2 | B02 retest: register an existing email | "An account with this email already exists." shown once | PASS |
+| R3 | B03 retest: stop Django, sign in | "Can't reach the server. Is the backend running?" | PASS |
+| G2 | Transactions and simulator at 1280 × 720 | Full layout, no sideways scroll | PASS |
+
+Found in this round: B05 (double click) and B06 (other pages still show "Request failed (502)" when the backend stops). Database to be reset with `seed_demo` before the next run.
+
 ## Quality checks
 | ID | Area | Result | Status |
 |---|---|---|---|
 | NFR01 | Security | Passwords stored as bcrypt hashes; demo password, .env and db not in Git | PASS |
 | NFR02 | Access control | All 24 protected operations require a token; F05, F06, F07 pass | PASS |
-| NFR03 | Performance | Simulations 15.3–17.1 ms; dashboard page Load avg 274 ms, `GET /api/dashboard` ≤ 27 ms (round 2, T03). Simulator page timing waits for that page | Pending |
+| NFR03 | Performance | Simulations 15.3–17.1 ms; dashboard page Load avg 274 ms, `GET /api/dashboard` ≤ 27 ms (round 2, T03); simulator results appear at once in the browser (round 4). Simulator page load not timed yet | Pending |
 | NFR04 | Reliability | Restart keeps data; forced failure rolls back stock and history; foreign keys enforced | PASS |
-| NFR05 | Usability | 1280 × 720: login, dashboard, profile PASS (round 2, G1); catalog checked in both roles (round 3). Transactions and simulator pages remain | Pending |
-| NFR06 | Code quality | Backend reviewed in PR #3 and PR #4; frontend reviewed in PR #12 and PR #17 (role checks, PATCH-only edits, integer fen conversion, no CDN). Remaining pages pending | Pending |
+| NFR05 | Usability | 1280 × 720: every page fits with no sideways scroll (rounds 2 and 4, G1, G2); both roles checked; loading and error states shown (E1–E3, R3) | PASS |
+| NFR06 | Code quality | Backend reviewed in PR #3 and PR #4; frontend reviewed in PR #12, #17 and #19 (role checks, PATCH-only edits, integer fen conversion, no `user_id` sent, no CDN). Review found B05 | PASS |
 | NFR07 | Offline use | Backend-only (API) offline check PASS on second laptop: login, sale, restock, dashboard data, simulator, restart. Final frontend offline test (log in, chart, sale, simulation in the browser) not run yet | Pending |
 | NFR08 | Error handling | Correct 4xx codes; forced failure returns JSON 500 with no traceback | PASS |
 | X01 | Atomic rollback | Stock and history unchanged after forced failure | PASS |
@@ -169,6 +192,8 @@ C5 confirmed from the form and the PR #17 code (`createOnly` initial stock). Dat
 | Bug ID | Related test | Steps to reproduce | Expected vs actual | Severity | Owner | Fix status | Retest |
 |---|---|---|---|---|---|---|---|
 | B01 | Round 2 dashboard | Fresh seed, open Dashboard, read "Coming up" | Expected Cap within 2 days, Tote within 9 (days rounded up); actual 1 and 8 (rounded down) | Major | Sinkunathan Thanapisit | Retested and closed (PR #17: `Math.ceil`, footnote "rounded up") | PASS (R1) |
-| B02 | L4 | Register an email that already exists | Message should appear once; it appears under the field and again in the form error box | Minor | Sinkunathan Thanapisit | Open | — |
-| B03 | Setup / E1 | Stop Django, then sign in | Expected a clear "cannot reach the server" message; actual "Request failed (502)" | Minor | Sinkunathan Thanapisit | Open (suggestion) | — |
+| B02 | L4 | Register an email that already exists | Message should appear once; it appears under the field and again in the form error box | Minor | Sinkunathan Thanapisit | Retested and closed (PR #19) | PASS (R2) |
+| B03 | Setup / E1 | Stop Django, then sign in | Expected a clear "cannot reach the server" message; actual "Request failed (502)" | Minor | Sinkunathan Thanapisit | Retested and closed (PR #19) | PASS (R3) |
 | B04 | F21 (docs) | Review of test_cases.md in PR #8 | F21 was marked PASS from a fresh clone instead of the final ZIP | Minor | Vemas Alvieno Dian Saputra | Retested and closed (PR #11: F21 Pending, F21a added) | PASS |
+| B05 | T6 | Transactions: choose a product and quantity, double-click "Record sale" quickly | Expected one sale; actual two identical sales and stock reduced twice. The `busy` check takes effect only after re-render | Major | Sinkunathan Thanapisit | Open | — |
+| B06 | Round 4 | Open Users (or another page), stop Django, use the page | Expected "Can't reach the server. Is the backend running?"; actual "Request failed (502)" under the header | Minor | Sinkunathan Thanapisit | Open | — |
