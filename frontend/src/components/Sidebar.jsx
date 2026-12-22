@@ -1,4 +1,4 @@
-import { LayoutDashboard, UserRound, UsersRound, Package, Tags, Truck } from 'lucide-react'
+import { LayoutDashboard, UserRound, UsersRound, Package, Tags, Truck, ArrowLeftRight, Calculator } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import Brand from './Brand'
@@ -10,6 +10,8 @@ export default function Sidebar() {
     { to: '/products', label: 'Products', Icon: Package },
     { to: '/categories', label: 'Categories', Icon: Tags },
     { to: '/suppliers', label: 'Suppliers', Icon: Truck },
+    { to: '/transactions', label: 'Transactions', Icon: ArrowLeftRight },
+    { to: '/simulator', label: 'What-if simulator', Icon: Calculator },
     { to: '/profile', label: 'My profile', Icon: UserRound },
     ...(user.role === 'ADMIN' ? [{ to: '/users', label: 'Users', Icon: UsersRound }] : []),
   ]
