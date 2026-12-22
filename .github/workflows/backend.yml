@@ -1,0 +1,38 @@
+name: Backend checks
+
+on:
+  push:
+    branches: [main, feature/backend]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  django:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install backend and calculation-test dependencies
+        run: python -m pip install -r backend/requirements.txt 'pytest>=8,<10'
+      - name: Initialize private CI-only environment
+        run: python backend/dev.py init-env
+      - name: Django system checks
+        run: python backend/dev.py check
+      - name: Check initial migration matches models
+        run: python backend/dev.py makemigrations --check --dry-run
+      - name: Test clean database migrations
+        run: python backend/dev.py migrate --noinput
+      - name: Django API and rollback tests
+        run: python backend/dev.py test inventory.tests --verbosity 2
+      - name: Alvi's calculation tests
+        working-directory: backend
+        run: python -m pytest tests/ -q
+      - name: Verify real HTTP, schema export and server restart
+        run: python backend/verify_backend.py

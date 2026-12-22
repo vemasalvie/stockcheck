@@ -84,12 +84,11 @@ def build_dashboard(products, categories, suppliers, transactions, days=WINDOW_D
                                          a.REORDER, a.SUFFICIENT)}
 
     daily = []
-    if window:
-        active_ids = {p["id"] for p in active}
+    if window and active:
         for i in range(days):
             d = window[0] + timedelta(days=i)
             units = sum(t["quantity"] for t in transactions
-                        if t["type"] == "SALE" and t["product_id"] in active_ids
+                        if t["type"] == "SALE"
                         and t["transaction_date"] == d.isoformat())
             daily.append({"date": d.isoformat(), "units": units})
 
