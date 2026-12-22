@@ -1,0 +1,12 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.13.11, pytest-9.2.0, pluggy-1.7.0
+rootdir: C:\Users\Administrator\Documents\NUIST\S7\Software Training Project\stockcheck
+configfile: pytest.ini
+testpaths: backend/tests
+collected 30 items
+
+backend\tests\test_analytics.py ................                         [ 53%]
+backend\tests\test_contract_edges.py ..                                  [ 60%]
+backend\tests\test_dashboard.py ............                             [100%]
+
+============================= 30 passed in 0.06s ==============================
