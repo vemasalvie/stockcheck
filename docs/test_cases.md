@@ -9,10 +9,11 @@ Status: **PASS** / **FAIL** = executed. **Pending** = not run yet. Tester: Vemas
 | Calculation / unit tests (pytest, `backend/tests`) | **30 passed** (16 analytics + 2 contract edges + 12 dashboard) | `docs/unit_test_output.txt` |
 | Django API tests | **46 tests OK** | `docs/django_test_output.txt` |
 | Real-HTTP check (`backend/verify_backend.py`) | PASS (restart, schema round trip, seed rerun) | `docs/verify_backend_output.txt` |
-| Functional cases F01–F28 | **27 PASS, 1 Pending** (F20 needs the React frontend) | Django test names below |
-| Second-laptop fresh clone + offline check | PASS | see F21 and NFR07 |
+| Functional cases F01–F28 | **26 PASS, 2 Pending** (F20 needs the React frontend; F21 needs the final ZIP) | Django test names below |
+| Second-laptop fresh clone + backend-only offline check (API, no browser) | PASS | see F21a and NFR07 |
+| Final offline test with the React frontend (browser, chart) | Pending | NFR07, after frontend integration |
 
-The final ZIP installation test is a separate check, recorded later (F21b). Frontend checks stay Pending until Poom's React pages are ready; after frontend integration the relevant tests are re-run and the evidence files updated.
+F21 (final ZIP installation) stays Pending until the real ZIP is tested; the fresh-clone test is recorded separately as F21a. Frontend checks stay Pending until Poom's React pages are ready; after frontend integration the relevant tests are re-run and the evidence files updated.
 
 ## Unit tests — `backend/tests/test_analytics.py`
 Run: `.\.venv\Scripts\python.exe -m pytest`
@@ -83,7 +84,7 @@ Checks `services/dashboard.py` against the examples in the API contract document
 | F18 | Restart server | Data retained | NFR04 | PASS | verify_backend.py restart PASS; offline_check.py: stock and history kept after restart |
 | F19 | Delete product with history | Deactivated, history kept | FR05 | PASS | test_f19_delete_product_with_history_deactivates |
 | F20 | Form submit fails / slow load | Error and loading state, UI recovers | NFR05 | Pending | Needs the React frontend |
-| F21 | Follow ZIP README on fresh DB, log in as demo admin | ADMIN, admin actions allowed | NFR01 | PASS | Second laptop, fresh clone, new venv: install, migrate, seed_demo, demo admin login 200 (also offline); test_seed_reads_admin_identity_from_environment, test_f21_seed_final_stocks_are_not_subtracted_twice |
+| F21 | Follow ZIP README on fresh DB, log in as demo admin | ADMIN, admin actions allowed | NFR01 | Pending | Final ZIP installation not run yet; fresh-clone evidence is in F21a |
 | F22 | Register with role ADMIN in body | 400, no account created | FR01 | PASS | test_f22_registration_cannot_set_role_or_status |
 | F23 | USER and ADMIN read product by ID; absent ID | 200 with id, name, stock; 404 | FR05 | PASS | test_f23_f24_f25_both_roles_can_read_one_and_missing_returns_404 |
 | F24 | USER and ADMIN read category by ID; absent ID | 200; 404 | FR06 | PASS | test_f23_f24_f25_both_roles_can_read_one_and_missing_returns_404 |
@@ -91,7 +92,7 @@ Checks `services/dashboard.py` against the examples in the API contract document
 | F26 | Staff A edits name, logs out and in; repeat as ADMIN | 200; name kept, role unchanged, stock unchanged | FR18 | PASS | test_f26_name_persists_across_login_for_both_roles |
 | F27 | A sends valid name + B's id; then role, email, status separately | 400 each, both profiles unchanged | FR18 | PASS | test_f27_extra_fields_reject_entire_profile_update |
 | F28 | Blank name, 81 chars, 80 chars, no token | 400, 400, 200, 401 | FR18 | PASS | test_f28_profile_name_boundaries |
-| F21b | Final ZIP: unzip on a laptop, follow the ZIP README, log in as demo admin | ADMIN login works, demo runs | NFR01 | Pending | Recorded separately at submission |
+| F21a | Second laptop: fresh Git clone, new venv, backend README steps, log in as demo admin; repeat the API checks with no internet (backend only, no browser) | ADMIN login 200; sale, restock, dashboard, simulator work offline; data kept after restart | NFR01, NFR07 | PASS | Windows 11, Python 3.13.11, commit 0e09346, offline_check.py before/after; test_seed_reads_admin_identity_from_environment, test_f21_seed_final_stocks_are_not_subtracted_twice |
 
 ## Quality checks
 | ID | Area | Result | Status |
@@ -102,7 +103,7 @@ Checks `services/dashboard.py` against the examples in the API contract document
 | NFR04 | Reliability | Restart keeps data; forced failure rolls back stock and history; foreign keys enforced | PASS |
 | NFR05 | Usability | Needs the frontend (1280 × 720, both roles) | Pending |
 | NFR06 | Code quality | Backend reviewed in PR #3 and PR #4; frontend review pending | Pending |
-| NFR07 | Offline use | API level PASS on second laptop with no internet (login, sale, restock, dashboard, simulator, restart); browser chart waits for the frontend | Pending |
+| NFR07 | Offline use | Backend-only (API) offline check PASS on second laptop: login, sale, restock, dashboard data, simulator, restart. Final frontend offline test (log in, chart, sale, simulation in the browser) not run yet | Pending |
 | NFR08 | Error handling | Correct 4xx codes; forced failure returns JSON 500 with no traceback | PASS |
 | X01 | Atomic rollback | Stock and history unchanged after forced failure | PASS |
 
