@@ -4,8 +4,7 @@ Inventory and stockout-forecast app for one small shop. Software Project Trainin
 NUIST. React 18 / Vite frontend, Django 5.2 / DRF backend, SQLite. Team Python: 3.13.
 
 Start with [backend setup](backend/README.md). The API runs on localhost:8000;
-Poom's React app is developed separately. The root Flask starter is retained
-legacy code and does not serve the Django API.
+Poom's React app is developed separately.
 
 - [D-2 backend design: architecture, ER, activity and 26 API operations](docs/D2_BACKEND_DESIGN.md)
 - [API decisions](docs/API_DECISIONS.md)
