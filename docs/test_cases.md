@@ -3,18 +3,18 @@
 Owner: Alvi (Data + QA). Matches the plan's section 11 (test plan, functional cases, unit results, bug report).
 Status: **PASS** / **FAIL** = executed. **Pending** = not run yet. Tester: Vemas Alvieno Dian Saputra.
 
-## Summary (updated 22 Dec 2026, commit `2a342a4`, Windows 11, Python 3.13.11)
+## Summary (updated 22 Dec 2026, commit `f8e8964`, Windows 11, Python 3.13.11)
 | Suite | Result | Evidence |
 |---|---|---|
 | Calculation / unit tests (pytest, `backend/tests`) | **30 passed** (16 analytics + 2 contract edges + 12 dashboard) | `docs/unit_test_output.txt` |
 | Django API tests | **46 tests OK** | `docs/django_test_output.txt` |
 | Real-HTTP check (`backend/verify_backend.py`) | PASS (restart, schema round trip, seed rerun) | `docs/verify_backend_output.txt` |
-| Functional cases F01–F28 | **27 PASS, 1 Pending** (F21 needs the final ZIP) | Django test names below |
+| Functional cases F01–F28 | **28 PASS** | Django test names below; F21 from the final ZIP |
 | Second-laptop fresh clone + backend-only offline check (API, no browser) | PASS | see F21a and NFR07 |
 | Frontend browser checks, rounds 1–4 (login, roles, profile, dashboard, catalog, transactions, simulator, users) | **46 PASS**; the one failure (T6, bug B05) was fixed and passed on retest (R5) | see "Frontend checks — browser" |
-| Final offline test with the React frontend (browser, chart) | Pending | NFR07, after frontend integration |
+| Final ZIP install on a second laptop + offline test with the React frontend (browser, chart) | PASS | see "Final ZIP install and offline test" (Z1–Z7) |
 
-F21 (final ZIP installation) stays Pending until the real ZIP is tested; the fresh-clone test is recorded separately as F21a. All pages are built (PR #19). B05 and B06 were fixed in PR #21 and retested. Remaining: the final offline browser test (NFR07) and F21 from the ZIP.
+F21 was run from the final submission ZIP on a second laptop; the earlier fresh-clone test stays recorded as F21a. All pages are built (PR #19). B05 and B06 were fixed in PR #21 and retested. The ZIP test found three missing setup notes in the submission README (B07), which were added before the ZIP was rebuilt. All quality checks NFR01–NFR08 pass.
 
 ## Unit tests — `backend/tests/test_analytics.py`
 Run: `.\.venv\Scripts\python.exe -m pytest`
@@ -85,7 +85,7 @@ Checks `services/dashboard.py` against the examples in the API contract document
 | F18 | Restart server | Data retained | NFR04 | PASS | verify_backend.py restart PASS; offline_check.py: stock and history kept after restart |
 | F19 | Delete product with history | Deactivated, history kept | FR05 | PASS | test_f19_delete_product_with_history_deactivates |
 | F20 | Form submit fails / slow load | Error and loading state, UI recovers | NFR05 | PASS | Browser checks E1, E2 (round 1) and E3 (round 2): error with Retry, "Loading inventory…" with Refresh disabled, data returns; P2 and C4 block invalid input. Re-check on the sale/restock form when that page is built |
-| F21 | Follow ZIP README on fresh DB, log in as demo admin | ADMIN, admin actions allowed | NFR01 | Pending | Final ZIP installation not run yet; fresh-clone evidence is in F21a |
+| F21 | Follow ZIP README on fresh DB, log in as demo admin | ADMIN, admin actions allowed | NFR01 | PASS | Final ZIP (`main` `f8e8964`) on a second laptop, tester Sinkunathan Thanapisit: dashboard 555 units / ¥23,775.00 / 2, Administrator badge (Z1, Z2) |
 | F22 | Register with role ADMIN in body | 400, no account created | FR01 | PASS | test_f22_registration_cannot_set_role_or_status |
 | F23 | USER and ADMIN read product by ID; absent ID | 200 with id, name, stock; 404 | FR05 | PASS | test_f23_f24_f25_both_roles_can_read_one_and_missing_returns_404 |
 | F24 | USER and ADMIN read category by ID; absent ID | 200; 404 | FR06 | PASS | test_f23_f24_f25_both_roles_can_read_one_and_missing_returns_404 |
@@ -183,16 +183,35 @@ Windows 11, Chrome, fresh `seed_demo` database. Tester: Vemas Alvieno Dian Saput
 | R5 | B05 retest: double-click "Record sale" (Cap, 1) | One sale saved; Cap 60 → 59; one new history row | PASS |
 | R6 | B06 retest: on Users, stop Django, repeat the action | No "Request failed (502)"; app returns to sign-in, which shows "Can't reach the server. Is the backend running?" | PASS |
 
+### Final ZIP install and offline test — 22 Dec 2026, ZIP from `main` `f8e8964`
+ZIP `202353080184_202353080140_202353080149_StockCheck_Inventory.zip`, unzipped into a new folder with no old `.venv` or `node_modules`; setup by `SUBMISSION_README.md` sections 3 and 4 with internet on. Offline part: airplane mode on, both servers stopped and started again, then the browser checks. Windows 11, Chrome.
+- Second laptop: Sinkunathan Thanapisit (Z1–Z6).
+- Offline repeat with airplane mode visible in the taskbar: Vemas Alvieno Dian Saputra, also from the ZIP in a new folder (Z7).
+
+| ID | Check | Result | Status |
+|---|---|---|---|
+| Z1 | Install from the ZIP (new venv, `pip install`, `init-env`, `migrate`, `seed_demo`, `npm ci`), open the app | Login page loads at `localhost:5173` | PASS |
+| Z2 | F21: sign in as the demo admin from the README | Dashboard: 555 units, ¥23,775.00, 2 need attention, 371 units sold (14–20 Dec), Administrator badge | PASS |
+| Z3 | Offline: sign in after restarting both servers | Sign-in works with no internet | PASS |
+| Z4 | Offline: dashboard charts, font and icons | All charts drawn; Manrope font and icons load from the local build, no CDN | PASS |
+| Z5 | Offline: record a sale (Cap, 1) | "Sale recorded successfully"; Cap 60 → 59; 37 records | PASS |
+| Z6 | Offline: simulator, White T-shirt, blank fields | Results shown: 10.57/day, ROP 96, "Simulation only" note | PASS |
+| Z7 | Offline repeat (airplane mode visible): sign in, chart, sale, simulation | Same results as Z3–Z6 | PASS |
+
+Note on Z6: the 7-day window ends on the latest transaction date (`services/dashboard.py`, `history_window`). The sale in Z5 was dated 22 Dec, so the window moved to 16–22 Dec. White T-shirt demand became 74 ÷ 7 = 10.57/day and ROP 74 + 22 = 96, instead of 15/day and ROP 135 on the untouched seed. This is the designed behaviour, not a bug.
+
+Found in this round: B07 (README setup notes missing).
+
 ## Quality checks
 | ID | Area | Result | Status |
 |---|---|---|---|
 | NFR01 | Security | Passwords stored as bcrypt hashes; demo password, .env and db not in Git | PASS |
 | NFR02 | Access control | All 24 protected operations require a token; F05, F06, F07 pass | PASS |
-| NFR03 | Performance | Simulations 15.3–17.1 ms; dashboard page Load avg 274 ms, `GET /api/dashboard` ≤ 27 ms (round 2, T03); simulator results appear at once in the browser (round 4). Simulator page load not timed yet | Pending |
+| NFR03 | Performance | Simulations 15.3–17.1 ms; dashboard page Load avg 274 ms, `GET /api/dashboard` ≤ 27 ms (round 2, T03); simulator results appear at once in the browser (round 4); simulator page load, 3 reloads with cache disabled (22 Dec): DOMContentLoaded 419 / 620 / 528 ms, Load 434 / 646 / 547 ms, average Load 542 ms (< 2 s) | PASS |
 | NFR04 | Reliability | Restart keeps data; forced failure rolls back stock and history; foreign keys enforced | PASS |
 | NFR05 | Usability | 1280 × 720: every page fits with no sideways scroll (rounds 2 and 4, G1, G2); both roles checked; loading and error states shown (E1–E3, R3) | PASS |
 | NFR06 | Code quality | Backend reviewed in PR #3 and PR #4; frontend reviewed in PR #12, #17 and #19 (role checks, PATCH-only edits, integer fen conversion, no `user_id` sent, no CDN). Review found B05 | PASS |
-| NFR07 | Offline use | Backend-only (API) offline check PASS on second laptop: login, sale, restock, dashboard data, simulator, restart. Final frontend offline test (log in, chart, sale, simulation in the browser) not run yet | Pending |
+| NFR07 | Offline use | Backend-only (API) offline check PASS on second laptop (F21a). Final ZIP with the React frontend, airplane mode, servers restarted: login, charts with local font and icons, sale and simulation all work (Z3–Z7) | PASS |
 | NFR08 | Error handling | Correct 4xx codes; forced failure returns JSON 500 with no traceback | PASS |
 | X01 | Atomic rollback | Stock and history unchanged after forced failure | PASS |
 
@@ -205,3 +224,4 @@ Windows 11, Chrome, fresh `seed_demo` database. Tester: Vemas Alvieno Dian Saput
 | B04 | F21 (docs) | Review of test_cases.md in PR #8 | F21 was marked PASS from a fresh clone instead of the final ZIP | Minor | Vemas Alvieno Dian Saputra | Retested and closed (PR #11: F21 Pending, F21a added) | PASS |
 | B05 | T6 | Transactions: choose a product and quantity, double-click "Record sale" quickly | Expected one sale; actual two identical sales and stock reduced twice. The `busy` check takes effect only after re-render | Major | Sinkunathan Thanapisit | Retested and closed (PR #21: `useRef` guard) | PASS (R5) |
 | B06 | Round 4 | Open Users (or another page), stop Django, use the page | Expected "Can't reach the server. Is the backend running?"; actual "Request failed (502)" under the header | Minor | Sinkunathan Thanapisit | Retested and closed (PR #21: shared error message) | PASS (R6) |
+| B07 | Z1 | Unzip the ZIP, open the outer folder in VS Code, follow README sections 3 and 4 | Expected the setup to work as written; actual: commands ran one folder too high (project is in `StockCheck`), `npm` was blocked by the PowerShell script policy, and pasting all lines at once kept running after the first error | Minor | Vemas Alvieno Dian Saputra | Fixed: README now says to `cd StockCheck`, to use `npm.cmd` when scripts are disabled, and to run one line at a time; ZIP rebuilt | PASS (README checked; setup worked with these steps in Z1) |
