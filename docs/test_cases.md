@@ -14,7 +14,7 @@ Status: **PASS** / **FAIL** = executed. **Pending** = not run yet. Tester: Vemas
 | Frontend browser checks, rounds 1–4 (login, roles, profile, dashboard, catalog, transactions, simulator, users) | **46 PASS**; the one failure (T6, bug B05) was fixed and passed on retest (R5) | see "Frontend checks — browser" |
 | Final ZIP install on a second laptop + offline test with the React frontend (browser, chart) | PASS | see "Final ZIP install and offline test" (Z1–Z7) |
 
-F21 was run from the final submission ZIP on a second laptop; the earlier fresh-clone test stays recorded as F21a. All pages are built (PR #19). B05 and B06 were fixed in PR #21 and retested. The ZIP test found three missing setup notes in the submission README (B07), which were added before the ZIP was rebuilt. Remaining: NFR03 (simulator page load not timed).
+F21 was run from the final submission ZIP on a second laptop; the earlier fresh-clone test stays recorded as F21a. All pages are built (PR #19). B05 and B06 were fixed in PR #21 and retested. The ZIP test found three missing setup notes in the submission README (B07), which were added before the ZIP was rebuilt. All quality checks NFR01–NFR08 pass.
 
 ## Unit tests — `backend/tests/test_analytics.py`
 Run: `.\.venv\Scripts\python.exe -m pytest`
@@ -207,7 +207,7 @@ Found in this round: B07 (README setup notes missing).
 |---|---|---|---|
 | NFR01 | Security | Passwords stored as bcrypt hashes; demo password, .env and db not in Git | PASS |
 | NFR02 | Access control | All 24 protected operations require a token; F05, F06, F07 pass | PASS |
-| NFR03 | Performance | Simulations 15.3–17.1 ms; dashboard page Load avg 274 ms, `GET /api/dashboard` ≤ 27 ms (round 2, T03); simulator results appear at once in the browser (round 4). Simulator page load not timed yet | Pending |
+| NFR03 | Performance | Simulations 15.3–17.1 ms; dashboard page Load avg 274 ms, `GET /api/dashboard` ≤ 27 ms (round 2, T03); simulator results appear at once in the browser (round 4); simulator page load, 3 reloads with cache disabled (22 Dec): DOMContentLoaded 419 / 620 / 528 ms, Load 434 / 646 / 547 ms, average Load 542 ms (< 2 s) | PASS |
 | NFR04 | Reliability | Restart keeps data; forced failure rolls back stock and history; foreign keys enforced | PASS |
 | NFR05 | Usability | 1280 × 720: every page fits with no sideways scroll (rounds 2 and 4, G1, G2); both roles checked; loading and error states shown (E1–E3, R3) | PASS |
 | NFR06 | Code quality | Backend reviewed in PR #3 and PR #4; frontend reviewed in PR #12, #17 and #19 (role checks, PATCH-only edits, integer fen conversion, no `user_id` sent, no CDN). Review found B05 | PASS |
