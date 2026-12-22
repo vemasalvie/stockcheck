@@ -4,11 +4,11 @@ import { STATUS_LABELS } from './Charts'
 const RISK_ORDER = { OUT_OF_STOCK: 0, STOCKOUT_RISK: 1, REORDER: 2 }
 
 // Estimate when stock reaches the server-computed reorder threshold.
-// Round down conservatively; this is a display estimate, not an order quantity.
+// Round up to whole days so “within N days” covers the estimated crossing time.
 function daysUntilReorder(product) {
   if (product.status !== 'SUFFICIENT' || !Number.isFinite(product.reorder_point) ||
       !Number.isFinite(product.average_daily_sales) || product.average_daily_sales <= 0) return null
-  return Math.max(0, Math.floor((product.current_stock - product.reorder_point) / product.average_daily_sales))
+  return Math.max(0, Math.ceil((product.current_stock - product.reorder_point) / product.average_daily_sales))
 }
 
 export default function ReorderPanel({ products }) {
@@ -33,7 +33,7 @@ export default function ReorderPanel({ products }) {
       <div className="sc-upcoming">
         <div className="sc-panel-header"><h2>Coming up</h2><Clock3 size={17} strokeWidth={1.6} /></div>
         {upcoming.length === 0 ? <p className="sc-empty">No upcoming reorder estimates.</p> : <div className="sc-upcoming-list">{upcoming.map(({ product, days }) => <div className="sc-upcoming-row" key={product.product_id}><Package size={17} strokeWidth={1.5} /><span>{product.name}</span><span className="sc-upcoming-days">{days === 0 ? 'Within 24h' : `Within ${days} day${days === 1 ? '' : 's'}`}</span></div>)}</div>}
-        <p className="sc-footnote"><ArrowUpRight size={14} strokeWidth={1.5} />Estimated time to reorder point, rounded down using the current daily sales rate. Not a guaranteed delivery date.</p>
+        <p className="sc-footnote"><ArrowUpRight size={14} strokeWidth={1.5} />Estimated time to reorder point, rounded up to whole days using the current daily sales rate. Not a guaranteed delivery date.</p>
       </div>
     </aside>
   )
