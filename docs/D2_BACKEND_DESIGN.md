@@ -316,17 +316,30 @@ tests assert the PDF JSON numbers and prove that simulations do not mutate rows.
 
 ## 7. Verification and remaining team work
 
-Backend tests cover authentication, role restrictions, profile boundaries,
-catalog CRUD/foreign-key protection, stock changes, rollback on injected history
-failure, seed behavior, and the analytics JSON examples. See the verification
-record in `docs/BACKEND_HANDOFF.md` for actual execution status; test source by
-itself is not a passing test result.
+The architecture, five-domain-table ER diagram and 26 API operations
+were checked against main commit 85e1452 on 22 December 2026.
 
-Poom still supplies Login, Dashboard, Products, Transactions and Simulator
-wireframes plus the My Profile dialog, and compiles the final D-2 report. Alvi
-reviews the analytics adapters and extends D-3 traceability/testing. Real HTTP and server-restart checks are recorded in BACKEND_HANDOFF.md.
-Browser-page performance, Python 3.13 and offline second-laptop UI checks remain
-separate requirements before claiming all NFRs pass.
+Recorded backend verification includes 46 Django tests, 30 calculation
+and contract tests, HTTP verification, schema export/import and restart
+persistence. Python 3.13 and second-laptop fresh-clone/offline API checks
+have also been completed. See the saved evidence in docs/ and
+BACKEND_HANDOFF.md for the tested revisions and execution details.
+
+Browser login and dashboard integration have been demonstrated on
+Tang's and Alvi's laptops. These results do not establish that every
+frontend page or non-functional requirement has passed.
+
+Remaining work:
+- Poom supplies the required wireframes and assembles the final D-2 report.
+- Tang checks API integration and fixes confirmed backend defects.
+- Alvi maintains D-3 traceability and records executed frontend checks.
+- The team completes remaining page, usability, performance and offline
+  chart checks, recording the tested commit and actual results.
+- The team installs and runs the final submission ZIP using its README.
+
+The final ZIP installation check remains separate from fresh-clone
+verification. Update this design contribution if later implementation
+changes alter models, routes, permissions or response fields.
 
 Technical references consulted for implementation:
 
