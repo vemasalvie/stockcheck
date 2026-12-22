@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { RefreshCw, ArrowUpRight, ArrowDownLeft } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import FieldError, { FormError } from '../components/FieldError'
@@ -20,6 +20,7 @@ export default function Transactions() {
   const [error, setError] = useState(null)
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
+  const submitting = useRef(false)
   const [revision, setRevision] = useState(0)
   const [productId, setProductId] = useState('')
   const [type, setType] = useState('SALE')
@@ -54,16 +55,18 @@ export default function Transactions() {
 
   async function submit(event) {
     event.preventDefault()
-    if (busy) return
-    setError(null); setNotice('')
-    const details = {}
-    if (!selected) details.product_id = ['Select an active product.']
-    if (!validQuantity) details.quantity = ['Enter a positive whole quantity.']
-    else if (selected && !validAfter) details.quantity = [type === 'SALE' ? 'Quantity exceeds current stock.' : 'Stock exceeds the supported maximum.']
-    if (!date) details.transaction_date = ['Select a transaction date.']
-    if (Object.keys(details).length) { setError({ details }); return }
-    setBusy(true)
+    // Unlike state, the ref changes synchronously before another click can submit.
+    if (submitting.current || busy) return
+    submitting.current = true
     try {
+      setError(null); setNotice('')
+      const details = {}
+      if (!selected) details.product_id = ['Select an active product.']
+      if (!validQuantity) details.quantity = ['Enter a positive whole quantity.']
+      else if (selected && !validAfter) details.quantity = [type === 'SALE' ? 'Quantity exceeds current stock.' : 'Stock exceeds the supported maximum.']
+      if (!date) details.transaction_date = ['Select a transaction date.']
+      if (Object.keys(details).length) { setError({ details }); return }
+      setBusy(true)
       await request('/transactions', { method: 'POST', body: { product_id: Number(productId), type, quantity: q, transaction_date: date } })
       setNotice(type === 'SALE' ? 'Sale recorded successfully.' : 'Restock recorded successfully.')
       setQuantity('')
@@ -71,7 +74,10 @@ export default function Transactions() {
     } catch (err) {
       setError(err)
       setRevision(n => n + 1)
-    } finally { setBusy(false) }
+    } finally {
+      submitting.current = false
+      setBusy(false)
+    }
   }
 
   return <div className="ops-page">
