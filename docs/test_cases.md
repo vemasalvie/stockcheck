@@ -3,7 +3,7 @@
 Owner: Alvi (Data + QA). Matches the plan's section 11 (test plan, functional cases, unit results, bug report).
 Status: **PASS** / **FAIL** = executed. **Pending** = not run yet. Tester: Vemas Alvieno Dian Saputra.
 
-## Summary (updated 22 Dec 2026, commit `26d7274`, Windows 11, Python 3.13.11)
+## Summary (updated 22 Dec 2026, commit `2a342a4`, Windows 11, Python 3.13.11)
 | Suite | Result | Evidence |
 |---|---|---|
 | Calculation / unit tests (pytest, `backend/tests`) | **30 passed** (16 analytics + 2 contract edges + 12 dashboard) | `docs/unit_test_output.txt` |
@@ -11,10 +11,10 @@ Status: **PASS** / **FAIL** = executed. **Pending** = not run yet. Tester: Vemas
 | Real-HTTP check (`backend/verify_backend.py`) | PASS (restart, schema round trip, seed rerun) | `docs/verify_backend_output.txt` |
 | Functional cases F01–F28 | **27 PASS, 1 Pending** (F21 needs the final ZIP) | Django test names below |
 | Second-laptop fresh clone + backend-only offline check (API, no browser) | PASS | see F21a and NFR07 |
-| Frontend browser checks, rounds 1–4 (login, roles, profile, dashboard, catalog, transactions, simulator, users) | **44 PASS, 1 FAIL** (T6 double-click, bug B05 open) | see "Frontend checks — browser" |
+| Frontend browser checks, rounds 1–4 (login, roles, profile, dashboard, catalog, transactions, simulator, users) | **46 PASS**; the one failure (T6, bug B05) was fixed and passed on retest (R5) | see "Frontend checks — browser" |
 | Final offline test with the React frontend (browser, chart) | Pending | NFR07, after frontend integration |
 
-F21 (final ZIP installation) stays Pending until the real ZIP is tested; the fresh-clone test is recorded separately as F21a. All pages are built (PR #19). Remaining: the B05 and B06 fixes with retest, and the final offline browser test (NFR07) from the ZIP.
+F21 (final ZIP installation) stays Pending until the real ZIP is tested; the fresh-clone test is recorded separately as F21a. All pages are built (PR #19). B05 and B06 were fixed in PR #21 and retested. Remaining: the final offline browser test (NFR07) and F21 from the ZIP.
 
 ## Unit tests — `backend/tests/test_analytics.py`
 Run: `.\.venv\Scripts\python.exe -m pytest`
@@ -173,7 +173,15 @@ Windows 11, Chrome, fresh `seed_demo` database. Tester: Vemas Alvieno Dian Saput
 | R3 | B03 retest: stop Django, sign in | "Can't reach the server. Is the backend running?" | PASS |
 | G2 | Transactions and simulator at 1280 × 720 | Full layout, no sideways scroll | PASS |
 
-Found in this round: B05 (double click) and B06 (other pages still show "Request failed (502)" when the backend stops). Database to be reset with `seed_demo` before the next run.
+Found in this round: B05 (double click) and B06 (other pages still show "Request failed (502)" when the backend stops). Database reset with `seed_demo` after this round.
+
+### Retest: PR #21 fixes for B05 and B06 — 22 Dec 2026, `main` `2a342a4`
+Windows 11, Chrome, fresh `seed_demo` database. Tester: Vemas Alvieno Dian Saputra.
+
+| ID | Check | Result | Status |
+|---|---|---|---|
+| R5 | B05 retest: double-click "Record sale" (Cap, 1) | One sale saved; Cap 60 → 59; one new history row | PASS |
+| R6 | B06 retest: on Users, stop Django, repeat the action | No "Request failed (502)"; app returns to sign-in, which shows "Can't reach the server. Is the backend running?" | PASS |
 
 ## Quality checks
 | ID | Area | Result | Status |
@@ -195,5 +203,5 @@ Found in this round: B05 (double click) and B06 (other pages still show "Request
 | B02 | L4 | Register an email that already exists | Message should appear once; it appears under the field and again in the form error box | Minor | Sinkunathan Thanapisit | Retested and closed (PR #19) | PASS (R2) |
 | B03 | Setup / E1 | Stop Django, then sign in | Expected a clear "cannot reach the server" message; actual "Request failed (502)" | Minor | Sinkunathan Thanapisit | Retested and closed (PR #19) | PASS (R3) |
 | B04 | F21 (docs) | Review of test_cases.md in PR #8 | F21 was marked PASS from a fresh clone instead of the final ZIP | Minor | Vemas Alvieno Dian Saputra | Retested and closed (PR #11: F21 Pending, F21a added) | PASS |
-| B05 | T6 | Transactions: choose a product and quantity, double-click "Record sale" quickly | Expected one sale; actual two identical sales and stock reduced twice. The `busy` check takes effect only after re-render | Major | Sinkunathan Thanapisit | Open | — |
-| B06 | Round 4 | Open Users (or another page), stop Django, use the page | Expected "Can't reach the server. Is the backend running?"; actual "Request failed (502)" under the header | Minor | Sinkunathan Thanapisit | Open | — |
+| B05 | T6 | Transactions: choose a product and quantity, double-click "Record sale" quickly | Expected one sale; actual two identical sales and stock reduced twice. The `busy` check takes effect only after re-render | Major | Sinkunathan Thanapisit | Retested and closed (PR #21: `useRef` guard) | PASS (R5) |
+| B06 | Round 4 | Open Users (or another page), stop Django, use the page | Expected "Can't reach the server. Is the backend running?"; actual "Request failed (502)" under the header | Minor | Sinkunathan Thanapisit | Retested and closed (PR #21: shared error message) | PASS (R6) |
