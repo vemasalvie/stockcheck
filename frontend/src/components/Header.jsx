@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { LogOut, UserRound } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import { errorMessage } from './FieldError'
 
 const titles = { '/dashboard': 'Overview', '/profile': 'My profile', '/users': 'Users', '/products': 'Products', '/categories': 'Categories', '/suppliers': 'Suppliers', '/transactions': 'Transactions', '/simulator': 'What-if simulator' }
 
@@ -15,7 +16,7 @@ export default function Header() {
     setBusy(true)
     setError('')
     try { await logout() }
-    catch (err) { setError(err.message || 'Logout failed. Try again.') }
+    catch (err) { setError(errorMessage(err) || 'Logout failed. Try again.') }
     finally { setBusy(false) }
   }
 
