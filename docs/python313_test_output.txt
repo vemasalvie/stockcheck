@@ -1,0 +1,22 @@
+Creating test database for alias 'default'...
+Unauthorized: /api/dashboard
+Unauthorized: /api/simulate
+.....Bad Request: /api/simulate
+...Bad Request: /api/simulate
+Bad Request: /api/simulate
+Bad Request: /api/simulate
+Bad Request: /api/simulate
+Bad Request: /api/simulate
+Bad Request: /api/simulate
+Bad Request: /api/simulate
+Bad Request: /api/simulate
+Not Found: /api/simulate
+.............................Unhandled API exception: RuntimeError
+.........
+----------------------------------------------------------------------
+Ran 46 tests in 2.560s
+
+OK
+Destroying test database for alias 'default'...
+Found 46 test(s).
+System check identified no issues (0 silenced).
