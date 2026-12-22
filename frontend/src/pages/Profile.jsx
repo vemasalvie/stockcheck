@@ -11,6 +11,8 @@ export default function Profile() {
 
   async function submit(event) {
     event.preventDefault()
+    if (busy) return
+    if (!name.trim()) { setError({ details: { name: ["Display name cannot be blank."] } }); setSaved(false); return }
     setError(null)
     setSaved(false)
     setBusy(true)
@@ -24,13 +26,13 @@ export default function Profile() {
     <section className="panel form-panel">
       <form className="form-stack" onSubmit={submit}>
         <label htmlFor="profile-name">Display name</label>
-        <input id="profile-name" value={name} onChange={e => { setName(e.target.value); setSaved(false) }} maxLength={80} required />
+        <input id="profile-name" value={name} onChange={e => { setName(e.target.value); setSaved(false); setError(null) }} maxLength={80} required />
         <FieldError error={error} field="name" />
         <label htmlFor="profile-email">Email</label>
         <input id="profile-email" type="email" value={user.email} readOnly />
         <label htmlFor="profile-role">Role</label>
         <input id="profile-role" value={user.role} readOnly />
-        <FormError error={error} />
+        <FormError error={error} fieldNames={['name']} />
         {saved && <p role="status" className="success-box">Display name saved.</p>}
         <button className="button button-primary" disabled={busy}>{busy ? 'Saving…' : 'Save changes'}</button>
       </form>

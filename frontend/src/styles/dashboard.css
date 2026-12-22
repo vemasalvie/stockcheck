@@ -106,3 +106,23 @@
   .sc-details td { display: block; padding: 10px; }
   .sc-detail-grid { grid-template-columns: 1fr 1fr; }
 }
+/* Body-level overlay: never clipped by the chart canvas or panel. */
+.sc-floating-tooltip {
+  position: fixed; z-index: 1000; pointer-events: none;
+  box-sizing: border-box; width: max-content; max-width: min(232px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px); overflow: hidden;
+  padding: 10px 12px; border: 1px solid #dce5de; border-radius: 9px;
+  background: #ffffff; color: #30443b; box-shadow: 0 7px 24px rgba(42, 65, 54, .13);
+  font-family: Manrope, system-ui, sans-serif; font-size: 11px; font-weight: 400; line-height: 1.5;
+  opacity: 0; visibility: hidden; transform: translateY(4px);
+  transition: opacity 130ms ease-out, transform 130ms ease-out, visibility 130ms;
+}
+.sc-floating-tooltip.is-visible { opacity: 1; visibility: visible; transform: translateY(0); }
+.sc-tooltip-title { color: #25323a; font-size: 12px; margin-bottom: 5px; overflow-wrap: anywhere; }
+.sc-tooltip-row { display: flex; align-items: baseline; gap: 6px; overflow-wrap: anywhere; }
+.sc-tooltip-row + .sc-tooltip-row { margin-top: 3px; }
+.sc-tooltip-key { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+@media (prefers-reduced-motion: reduce) {
+  .sc-floating-tooltip { transition: none; transform: none; }
+}
+
