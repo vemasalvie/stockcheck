@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { LogOut, UserRound } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
-const titles = { '/dashboard': 'Overview', '/profile': 'My profile', '/users': 'Users' }
+const titles = { '/dashboard': 'Overview', '/profile': 'My profile', '/users': 'Users', '/products': 'Products', '/categories': 'Categories', '/suppliers': 'Suppliers' }
 
 export default function Header() {
   const { user, logout } = useAuth()

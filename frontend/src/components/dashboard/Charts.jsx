@@ -3,9 +3,9 @@ import Chart from 'chart.js/auto'
 
 const FONT = 'Manrope, system-ui, sans-serif'
 const COLORS = {
-  SUFFICIENT: ['#a9cbb3', '#64977a'],
-  REORDER: ['#f3d095', '#d5a04f'],
-  STOCKOUT_RISK: ['#f0b7b1', '#c87575'],
+  SUFFICIENT: ['#a9c7a3', '#6d956c'],
+  REORDER: ['#f5ce88', '#dda653'],
+  STOCKOUT_RISK: ['#f1a59d', '#ce7d75'],
   OUT_OF_STOCK: ['#d99eaa', '#a44d60'],
   NO_FORECAST: ['#d7dfe6', '#a2b1c0'],
 }
@@ -79,14 +79,14 @@ export function SalesChart({ sales }) {
         datasets: [{
           label: 'Units sold',
           data: sales.map(row => row.units),
-          borderColor: '#438f81',
+          borderColor: '#25877d',
           backgroundColor: ({ chart }) => gradient(chart, [
-            [0, 'rgba(102, 174, 155, 0.46)'],
-            [1, 'rgba(102, 174, 155, 0.025)'],
+            [0, 'rgba(64, 157, 143, 0.48)'],
+            [1, 'rgba(64, 157, 143, 0.025)'],
           ]),
           fill: true, tension: 0.32, borderWidth: 2.5,
           pointRadius: 3, pointHoverRadius: 5, pointBorderWidth: 1.5,
-          pointBackgroundColor: '#ffffff', pointBorderColor: '#438f81',
+          pointBackgroundColor: '#ffffff', pointBorderColor: '#25877d',
         }],
       },
       options: {
@@ -106,8 +106,8 @@ export function StockChart({ products }) {
   const horizontal = products.length > 8
   const config = useMemo(() => {
     const colors = [
-      [[0, '#a8bed5'], [1, '#547b9f']],
-      [[0, '#c8dfc4'], [1, '#83ae82']],
+      [[0, '#8ba7c9'], [1, '#41668d']],
+      [[0, '#d6e7be'], [1, '#96b47d']],
     ]
     const options = baseOptions()
     const axes = { category: { grid: { display: false }, border: { display: false }, ticks: { ...ticks(), maxRotation: 0, autoSkip: false } }, value: { beginAtZero: true, grid: grid(), border: { display: false }, ticks: { ...ticks(), precision: 0, maxTicksLimit: 5 } } }

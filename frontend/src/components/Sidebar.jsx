@@ -1,4 +1,4 @@
-import { LayoutDashboard, UserRound, UsersRound } from 'lucide-react'
+import { LayoutDashboard, UserRound, UsersRound, Package, Tags, Truck } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import Brand from './Brand'
@@ -7,6 +7,9 @@ export default function Sidebar() {
   const { user } = useAuth()
   const nav = [
     { to: '/dashboard', label: 'Dashboard', Icon: LayoutDashboard },
+    { to: '/products', label: 'Products', Icon: Package },
+    { to: '/categories', label: 'Categories', Icon: Tags },
+    { to: '/suppliers', label: 'Suppliers', Icon: Truck },
     { to: '/profile', label: 'My profile', Icon: UserRound },
     ...(user.role === 'ADMIN' ? [{ to: '/users', label: 'Users', Icon: UsersRound }] : []),
   ]
