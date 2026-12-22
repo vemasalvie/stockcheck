@@ -1,16 +1,74 @@
-# React + Vite
+# StockCheck Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+StockCheck is an inventory management and restock recommendation system for small businesses.
 
-Currently, two official plugins are available:
+## Technology Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- React 18
+- Vite
+- React Router
+- Bootstrap
+- Chart.js
+- React Chart.js 2
+- Lucide React
+- Manrope font
+- Django REST Framework backend
 
-## React Compiler
+## Development Environment
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Node.js: 24.12.0
+- npm: 11.6.2
+- Python: 3.13.17
+- Django: 5.2.20
+- Database: SQLite
 
-## Expanding the Oxlint configuration
+## Installation
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+From the repository root:
+
+```bash
+cd frontend
+npm ci
+```
+
+## Run the Frontend
+
+```bash
+npm run dev
+```
+
+Open http://localhost:5173 in your browser.
+
+## Backend Connection
+
+The frontend uses a Vite proxy to forward `/api` requests to the Django backend at:
+
+```text
+http://127.0.0.1:8000
+```
+
+Follow `docs/START_HERE_TANG.md` in the repository root to set up and run the backend.
+
+Both frontend and backend servers must be running for live API integration.
+
+## API Service
+
+The reusable API service is located at:
+
+```text
+src/services/api.js
+```
+
+It handles JSON requests, Bearer token authentication headers, HTTP responses and API errors.
+
+## Security and Local Files
+
+Do not commit local environment files, credentials, databases, virtual environments, installed dependencies or generated build output.
+
+## Development Workflow
+
+Develop features on separate branches and open pull requests into `main`. Each pull request should contain a clear description and relevant testing evidence.
+
+## Current Status
+
+The frontend development environment, Vite proxy and reusable API service are configured. UI pages and authentication flows will be implemented in subsequent pull requests.
