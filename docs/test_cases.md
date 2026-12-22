@@ -94,6 +94,31 @@ Checks `services/dashboard.py` against the examples in the API contract document
 | F28 | Blank name, 81 chars, 80 chars, no token | 400, 400, 200, 401 | FR18 | PASS | test_f28_profile_name_boundaries |
 | F21a | Second laptop: fresh Git clone, new venv, backend README steps, log in as demo admin; repeat the API checks with no internet (backend only, no browser) | ADMIN login 200; sale, restock, dashboard, simulator work offline; data kept after restart | NFR01, NFR07 | PASS | Windows 11, Python 3.13.11, commit 0e09346, offline_check.py before/after; test_seed_reads_admin_identity_from_environment, test_f21_seed_final_stocks_are_not_subtracted_twice |
 
+## Frontend checks — browser (checklist: `docs/frontend_test_checklist.md`)
+
+### Round 1: PR #12 layout, login and roles — 22 Dec 2026, commit `78cafb0`
+Windows 11, Chrome, Node 24.12.0, fresh `seed_demo` database. Tester: Vemas Alvieno Dian Saputra.
+
+| ID | Check | Result | Status |
+|---|---|---|---|
+| L1 | Log in as demo ADMIN | Dashboard opens; name and Administrator badge shown | PASS |
+| L2 | Wrong password | "Invalid email or password."; stays on login (API 401) | PASS |
+| L3 | Register Staff A | Account created (API 201) as shop staff; no role field on the form | PASS |
+| L4 | Register the same email again | "An account with this email already exists." under the field (API 400) | PASS |
+| L5 | Log out, press Back | Stays on login | PASS |
+| L7 | Old token after database reset | Sent to login automatically | PASS |
+| D1 | Stat cards | 555 units, ¥23,775.00, 2 need attention | PASS |
+| D4 | White T-shirt | Stockout risk, 6.7 days left, 7-day delivery | PASS |
+| D5 | Hoodie | Reorder now, 7.5 days left, 7-day delivery | PASS |
+| P1 | Change own name | "Display name saved"; header updates (PATCH /api/auth/me 200) | PASS |
+| P2 | Blank name | Blocked by the form; nothing saved | PASS |
+| P3 | USER account | No Users menu, "Shop staff" badge; /users redirects to the dashboard | PASS |
+| E1 | Stop Django, press Refresh | Error message with Retry; page does not go blank | PASS |
+| E2 | Start Django, press Retry | Data comes back | PASS |
+
+Minor (not blocking): on a duplicate email the same message also appears in the form error box.
+Not yet testable (pages not built): D2 chart, D3 status counts, catalog, transactions, simulator, P4–P5, L6, E3, NFR03, NFR05 grid, NFR07 browser test.
+
 ## Quality checks
 | ID | Area | Result | Status |
 |---|---|---|---|
