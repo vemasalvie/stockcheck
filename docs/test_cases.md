@@ -14,7 +14,7 @@ Status: **PASS** / **FAIL** = executed. **Pending** = not run yet. Tester: Vemas
 | Frontend browser checks, rounds 1–4 (login, roles, profile, dashboard, catalog, transactions, simulator, users) | **46 PASS**; the one failure (T6, bug B05) was fixed and passed on retest (R5) | see "Frontend checks — browser" |
 | Final ZIP install on a second laptop + offline test with the React frontend (browser, chart) | PASS | see "Final ZIP install and offline test" (Z1–Z7) |
 
-F21 was run from the final submission ZIP on a second laptop; the earlier fresh-clone test stays recorded as F21a. All pages are built (PR #19). B05 and B06 were fixed in PR #21 and retested. The ZIP test found three missing setup notes in the submission README (B07), which were added before the ZIP was rebuilt. All quality checks NFR01–NFR08 pass.
+F21 was run from the final submission ZIP on a second laptop; the earlier fresh-clone test stays recorded as F21a. All pages are built (PR #19). B05 and B06 were fixed in PR #21 and retested. The ZIP test found three missing setup notes in the submission README (B07), which were added before the ZIP was rebuilt. All eight quality checks NFR01–NFR08 passed on the recorded test versions. These results are historical; PR #25 pagination regression and final-release verification are tracked separately below.
 
 ## Unit tests — `backend/tests/test_analytics.py`
 Run: `.\.venv\Scripts\python.exe -m pytest`
@@ -241,3 +241,48 @@ All 40 reloads finished in under 2 s (slowest 387 ms, average 274 ms). Together 
 | B05 | T6 | Transactions: choose a product and quantity, double-click "Record sale" quickly | Expected one sale; actual two identical sales and stock reduced twice. The `busy` check takes effect only after re-render | Major | Sinkunathan Thanapisit | Retested and closed (PR #21: `useRef` guard) | PASS (R5) |
 | B06 | Round 4 | Open Users (or another page), stop Django, use the page | Expected "Can't reach the server. Is the backend running?"; actual "Request failed (502)" under the header | Minor | Sinkunathan Thanapisit | Retested and closed (PR #21: shared error message) | PASS (R6) |
 | B07 | Z1 | Unzip the ZIP, open the outer folder in VS Code, follow README sections 3 and 4 | Expected the setup to work as written; actual: commands ran one folder too high (project is in `StockCheck`), `npm` was blocked by the PowerShell script policy, and pasting all lines at once kept running after the first error | Minor | Vemas Alvieno Dian Saputra | Fixed: README now says to `cd StockCheck`, to use `npm.cmd` when scripts are disabled, and to run one line at a time; ZIP rebuilt | PASS (README checked; setup worked with these steps in Z1) |
+
+## Pagination regression — PR #25 (merge commit `9a30e4f`)
+
+The shared client-side pagination component was added to Catalog and Transaction History. Existing results are preserved for their tested commits. Executed 24 Dec 2026 against application commit `9a30e4f`. Independent automated browser verification used headless Chromium/Playwright on Linux with a disposable seeded database; Poom supplied the Windows terminal build/test results below.
+
+| ID | Steps | Expected | Actual / evidence | Status |
+|---|---|---|---|---|
+| PG01 | On a disposable demo DB, open Products with at least 11 records; navigate directly and with Previous/Next. | 10 records on first page; remaining records on last; correct ranges and disabled boundary controls. | 11 products: 10 + 1; navigation and both boundaries correct. | PASS |
+| PG02 | Create enough temporary categories and suppliers for two pages each. Repeat as ADMIN and USER. | Both lists paginate; existing ADMIN-only mutations remain unavailable to USER. | 11 categories and 11 suppliers; ADMIN and USER pagination verified; USER mutation controls unavailable. | PASS |
+| PG03 | On Transaction History with at least 11 entries, use page numbers and Previous/Next. | No missing or duplicated rows across pages; newest-first order, correct total and range. | 36 records: 10/10/10/6; matched API ordering; Next disabled on final page. | PASS |
+| PG04 | On a later page, search/filter Products, and filter history by product or own transactions; clear filters. | Results reset to page 1, reflect filters, show empty state for no match and avoid invalid pages. | Search returned 2 shirts, no-match state and clear worked; product/own history filters reset to page 1 and clear restored 36 records. | PASS |
+| PG05 | On a disposable DB, create/edit/delete a catalog record, including a last-page record. | List and counts refresh correctly; actions and role restrictions remain intact. | Temporary category create/view/edit/delete: 11 → 12 → 11; controls and list refreshed. | PASS |
+| PG06 | Record a sale and a restock; try a rapid double click; check stock and history. | One movement per accepted submission, correct stock and refreshed history; B05 protection remains intact. | Sale reduced stock by 1; restock added 2; two synchronous clicks created only one sale; history increased by 2. | PASS |
+| PG07 | Check pagination at 1280 × 720 and run npm run build. | Controls are readable and fit the layout; production build succeeds. | All four list pages fit 1280 × 720 without horizontal overflow; production build succeeded independently and on Windows. | PASS |
+
+### Post-pagination automated checks — 24 Dec 2026
+
+| Check | Result | Status |
+|---|---|---|
+| pytest (Windows, Python 3.13.17, pytest 9.2.0) | 30 passed in 0.11 s | PASS |
+| Django inventory.tests (Windows) | 46 tests in 1.836 s, OK | PASS |
+| Vite 8.4.5 production build (Windows) | 970 ms, successful | PASS |
+| Frontend lint (Windows) | 0 errors; 10 existing warnings | PASS (with warnings) |
+| Pagination browser regression | PG01–PG07: 7/7 PASS | PASS |
+
+These seven checks are additional to the historical 28 functional cases and 46 browser checks, not replacements or a revised count of SRS cases. Automated test-suite counts are separate from manual test counts.
+
+### Post-pagination performance — supporting regression evidence
+
+Independent headless Chromium/Playwright, cache disabled, five reloads per page; resource completion (maximum responseEnd), network idle and page-content assertions. Times in milliseconds. This is supporting evidence, not a repeat of the exact demo-laptop Chrome DevTools Finish measurement in the SRS.
+
+| Page | Five measurements (ms) |
+|---|---|
+| Dashboard | 270, 257, 222, 228, 339 |
+| Products | 307, 363, 373, 217, 226 |
+| Categories | 283, 283, 250, 286, 276 |
+| Suppliers | 300, 231, 199, 212, 182 |
+| Transactions | 252, 233, 227, 242, 286 |
+| Simulator | 230, 243, 229, 198, 299 |
+| Profile | 252, 250, 230, 329, 330 |
+| Users | 325, 379, 225, 234, 214 |
+
+All 40 measurements were below 2 s (maximum 379 ms, mean 262.8 ms). Five simulator click-to-response measurements: 70.2, 49.5, 59.1, 55.5, 43.0 ms; successful responses and results shown. The original NFR03 PASS and its formal 24 Dec demo-laptop evidence remain unchanged.
+
+Final release sign-off: rebuild the submission ZIP from the merged documentation release and repeat the fresh-folder installation and offline smoke test. These final-package checks have not yet been executed for the rebuilt archive; the earlier F21/NFR07 PASS remains historical.

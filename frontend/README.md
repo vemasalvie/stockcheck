@@ -47,7 +47,7 @@ The frontend uses a Vite proxy to forward `/api` requests to the Django backend 
 http://127.0.0.1:8000
 ```
 
-Follow `docs/START_HERE_TANG.md` in the repository root to set up and run the backend.
+Follow [backend/README.md](../backend/README.md) to set up and run the backend.
 
 Both frontend and backend servers must be running for live API integration.
 
@@ -71,4 +71,16 @@ Develop features on separate branches and open pull requests into `main`. Each p
 
 ## Current Status
 
-The frontend development environment, Vite proxy and reusable API service are configured. UI pages and authentication flows will be implemented in subsequent pull requests.
+The implemented UI includes login, registration, dashboard, Products, Categories, Suppliers, Transactions, What-if simulator, My profile and ADMIN-only Users.
+
+## List pagination (PR #25)
+
+`src/components/PaginatedList.jsx` renders up to 10 records per page, a record range, and Previous/Next and page-number controls when more than one page exists. The shared Catalog page uses it for Products, Categories and Suppliers; Transactions uses it for history. Filters and list reloads reset the page. Pagination is client-side, after the API returns the filtered list; API contracts, database schema and role permissions remain unchanged.
+
+## Build and regression testing
+
+```bash
+npm run build
+```
+
+See [frontend test checklist](../docs/frontend_test_checklist.md) and [recorded QA results](../docs/test_cases.md). On Windows, use `npm.cmd` if PowerShell blocks the npm script.
