@@ -202,12 +202,28 @@ Note on Z6: the 7-day window ends on the latest transaction date (`services/dash
 
 Found in this round: B07 (README setup notes missing).
 
+### NFR03 page load: all logged-in pages, 5 reloads each — 24 Dec 2026, `main` `bca53f6`
+Procedure from the SRS (NFR03): demo laptop, seeded data, logged in as the demo admin, Chrome DevTools Network tab with Disable cache ticked and No throttling. Each page was opened, then reloaded with F5 five times; the value recorded is **Finish** (all requests done, including the API data). Tester: Vemas Alvieno Dian Saputra.
+
+| ID | Page | Finish, 5 reloads (ms) | Slowest | Average | Status |
+|---|---|---|---|---|---|
+| P1 | Dashboard | 387, 317, 294, 285, 287 | 387 ms | 314 ms | PASS |
+| P2 | Products | 286, 283, 267, 277, 276 | 286 ms | 278 ms | PASS |
+| P3 | Categories | 269, 265, 247, 255, 255 | 269 ms | 258 ms | PASS |
+| P4 | Suppliers | 273, 267, 310, 317, 292 | 317 ms | 292 ms | PASS |
+| P5 | Transactions | 290, 259, 265, 267, 299 | 299 ms | 276 ms | PASS |
+| P6 | What-if simulator | 288, 269, 267, 256, 258 | 288 ms | 268 ms | PASS |
+| P7 | My profile | 246, 251, 241, 227, 235 | 251 ms | 240 ms | PASS |
+| P8 | Users | 301, 248, 269, 263, 261 | 301 ms | 268 ms | PASS |
+
+All 40 reloads finished in under 2 s (slowest 387 ms, average 274 ms). Together with the five timed simulation requests (15.3–17.1 ms, `docs/verify_backend_output.txt`), this covers the whole NFR03 procedure. The earlier 3-reload measurements on 22 Dec (dashboard Load avg 274 ms, simulator Load avg 542 ms) are kept as supporting evidence.
+
 ## Quality checks
 | ID | Area | Result | Status |
 |---|---|---|---|
 | NFR01 | Security | Passwords stored as bcrypt hashes; demo password, .env and db not in Git | PASS |
 | NFR02 | Access control | All 24 protected operations require a token; F05, F06, F07 pass | PASS |
-| NFR03 | Performance | Simulations 15.3–17.1 ms; dashboard page Load avg 274 ms, `GET /api/dashboard` ≤ 27 ms (round 2, T03); simulator results appear at once in the browser (round 4); simulator page load, 3 reloads with cache disabled (22 Dec): DOMContentLoaded 419 / 620 / 528 ms, Load 434 / 646 / 547 ms, average Load 542 ms (< 2 s) | PASS |
+| NFR03 | Performance | Simulations 15.3–17.1 ms; dashboard page Load avg 274 ms, `GET /api/dashboard` ≤ 27 ms (round 2, T03); simulator results appear at once in the browser (round 4); SRS procedure on 24 Dec (P1–P8 below): all 8 logged-in pages, 5 reloads each, slowest page 387 ms, average 274 ms (< 2 s) | PASS |
 | NFR04 | Reliability | Restart keeps data; forced failure rolls back stock and history; foreign keys enforced | PASS |
 | NFR05 | Usability | 1280 × 720: every page fits with no sideways scroll (rounds 2 and 4, G1, G2); both roles checked; loading and error states shown (E1–E3, R3) | PASS |
 | NFR06 | Code quality | Backend reviewed in PR #3 and PR #4; frontend reviewed in PR #12, #17 and #19 (role checks, PATCH-only edits, integer fen conversion, no `user_id` sent, no CDN). Review found B05 | PASS |
