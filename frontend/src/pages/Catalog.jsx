@@ -3,6 +3,7 @@ import { Plus, Search, RefreshCw, Eye, Pencil, Trash2 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import FieldError, { FormError } from '../components/FieldError'
 import '../styles/catalog.css'
+import PaginatedList from '../components/PaginatedList'
 
 const CONFIG = {
   products: { title: 'Products', singular: 'product', fields: [
@@ -197,12 +198,12 @@ export default function Catalog({ resource }) {
         <div className="catalog-actions"><button className="button button-primary" type="submit" disabled={loading || busy}><Search size={15} />Search</button><button className="button button-outline" type="button" onClick={reset} disabled={loading || busy}>Clear</button></div>
       </form>}
       {loading ? <div className="catalog-empty" role="status">Loading {config.title.toLowerCase()}…</div> : listError ? <><FormError error={listError} /><button className="button button-outline" onClick={reload}>Retry</button></> : rows.length === 0 ? <p className="catalog-empty">No {config.title.toLowerCase()} found.</p> :
-        <table className="catalog-table">
+        <PaginatedList items={rows} label={config.title}>{pageRows => <table className="catalog-table">
           <thead><tr><th>Name</th>{isProduct && <><th>Category</th><th>Supplier</th><th>Unit cost</th><th>Stock</th><th>Status</th></>}{resource === 'suppliers' && <><th>Contact</th><th>Lead days</th></>}<th>Actions</th></tr></thead>
-          <tbody>{rows.map(item => <tr key={item.id}><td data-label="Name">{item.name}</td>{isProduct && <><td data-label="Category">{categoryName(item.category_id)}</td><td data-label="Supplier">{supplierName(item.supplier_id)}</td><td data-label="Unit cost">{money(item.unit_cost_fen)}</td><td data-label="Stock">{item.current_stock}</td><td data-label="Status"><span className={item.active ? 'catalog-active' : 'catalog-inactive'}>{item.active ? 'Active' : 'Inactive'}</span></td></>}{resource === 'suppliers' && <><td data-label="Contact">{item.contact || '—'}</td><td data-label="Lead days">{item.lead_time}</td></>}
+          <tbody>{pageRows.map(item => <tr key={item.id}><td data-label="Name">{item.name}</td>{isProduct && <><td data-label="Category">{categoryName(item.category_id)}</td><td data-label="Supplier">{supplierName(item.supplier_id)}</td><td data-label="Unit cost">{money(item.unit_cost_fen)}</td><td data-label="Stock">{item.current_stock}</td><td data-label="Status"><span className={item.active ? 'catalog-active' : 'catalog-inactive'}>{item.active ? 'Active' : 'Inactive'}</span></td></>}{resource === 'suppliers' && <><td data-label="Contact">{item.contact || '—'}</td><td data-label="Lead days">{item.lead_time}</td></>}
             <td data-label="Actions" className="catalog-row-actions"><button type="button" title="View" aria-label={`View ${item.name}`} className="catalog-icon" disabled={busy} onClick={() => openRecord(item.id, 'view')}><Eye size={17} strokeWidth={1.6} /></button>{admin && <><button type="button" title="Edit" aria-label={`Edit ${item.name}`} className="catalog-icon" disabled={busy} onClick={() => openRecord(item.id, 'edit')}><Pencil size={17} strokeWidth={1.6} /></button><button type="button" title="Delete" aria-label={`Delete ${item.name}`} className="catalog-icon catalog-delete" disabled={busy} onClick={() => remove(item)}><Trash2 size={17} strokeWidth={1.6} /></button></>}</td>
           </tr>)}</tbody>
-        </table>}
+        </table>}</PaginatedList>}
     </section>
   </div>
 }
