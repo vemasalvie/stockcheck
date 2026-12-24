@@ -3,6 +3,7 @@ import { RefreshCw, ArrowUpRight, ArrowDownLeft } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import FieldError, { FormError } from '../components/FieldError'
 import '../styles/operations.css'
+import PaginatedList from '../components/PaginatedList'
 
 const MAX = 2147483647
 const fields = ['product_id', 'type', 'quantity', 'transaction_date']
@@ -112,7 +113,7 @@ export default function Transactions() {
         <button type="button" className="button button-outline" onClick={() => { setFilterProduct(''); setMine(false) }}>Clear filters</button>
       </div>
       {historyError ? <FormError error={historyError} /> : !history ? <p role="status" className="muted">Loading history…</p> : !history.length ? <p className="muted">No transactions found.</p> :
-        <div className="ops-table-scroll"><table className="data-table ops-table"><thead><tr><th>Date</th><th>Product</th><th>Type</th><th>Quantity</th><th>Recorded by</th></tr></thead><tbody>{history.map(t => <tr key={t.id}><td>{t.transaction_date}</td><td>{t.product_name}</td><td><span className={'ops-tag '+(t.type === 'SALE' ? 'sale' : 'restock')}>{t.type === 'SALE' ? 'Sale' : 'Restock'}</span></td><td>{t.type === 'SALE' ? '−' : '+'}{t.quantity}</td><td>{t.user_name}</td></tr>)}</tbody></table></div>}
+        <PaginatedList items={history} label="Transaction history">{pageRows => <div className="ops-table-scroll"><table className="data-table ops-table"><thead><tr><th>Date</th><th>Product</th><th>Type</th><th>Quantity</th><th>Recorded by</th></tr></thead><tbody>{pageRows.map(t => <tr key={t.id}><td>{t.transaction_date}</td><td>{t.product_name}</td><td><span className={'ops-tag '+(t.type === 'SALE' ? 'sale' : 'restock')}>{t.type === 'SALE' ? 'Sale' : 'Restock'}</span></td><td>{t.type === 'SALE' ? '−' : '+'}{t.quantity}</td><td>{t.user_name}</td></tr>)}</tbody></table></div>}</PaginatedList>}
     </section>
   </div>
 }
