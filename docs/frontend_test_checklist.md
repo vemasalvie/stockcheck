@@ -5,7 +5,7 @@ Purpose: the exact checks the React pages must pass. Results go into `docs/test_
 
 ## Setup for every test session
 
-1. Fresh demo data: stop Django, delete `backend\db.sqlite3`, run `migrate` and `seed_demo`.
+1. Use a disposable test database. Back up existing data before any reset, then stop Django, remove only the disposable demo database and run `migrate` and `seed_demo`.
 2. Terminal 1: `.\.venv\Scripts\python.exe backend\dev.py runserver 127.0.0.1:8000`
 3. Terminal 2: `cd frontend`, then `npm.cmd run dev` (`npm.cmd` avoids the PowerShell script block).
 4. Chrome at http://localhost:5173, window 1280 × 720 (DevTools → device toolbar → Responsive → 1280 × 720).
@@ -92,14 +92,19 @@ Accounts: demo ADMIN (from `backend\.env`), plus two USER accounts registered in
 
 ## 8. Performance (NFR03)
 
-DevTools → Network, cache enabled, after one warm-up load. Reload each page 5 times and note the "Load" time.
+DevTools → Network, Disable cache, No throttling. After a warm-up visit, reload each logged-in page five times and record Finish (including API requests); confirm data or empty state is displayed. Record the slowest and average timings. Measure five consecutive simulation requests separately. The 24 Dec results for commit `bca53f6` are preserved in test_cases.md.
 
 | Page | Run 1–5 (ms) | Pass if |
 |---|---|---|
 | Dashboard | | every run < 2000 ms |
-| Products | | < 2000 ms |
-| Transactions | | < 2000 ms |
-| Simulator: 5 simulations | | each < 1000 ms |
+| Products | | every run < 2000 ms |
+| Categories | | every run < 2000 ms |
+| Suppliers | | every run < 2000 ms |
+| Transactions | | every run < 2000 ms |
+| What-if simulator | | every run < 2000 ms |
+| My profile | | every run < 2000 ms |
+| Users (ADMIN) | | every run < 2000 ms |
+| Simulator: 5 simulation requests | | each < 1000 ms |
 
 ## 9. Usability at 1280 × 720 (NFR05) — both roles
 
@@ -137,3 +142,17 @@ Note for the frontend: fonts, icons and chart libraries must come from npm packa
 - Catalog edits use PATCH; transactions never send `user_id`.
 - No leftover Vite demo content (counter, logos) or `console.log`.
 - Clear names; components in `src/components/`, pages in `src/pages/`.
+
+## 12. Pagination regression (PR #25)
+
+Use a disposable demo database with enough records to cross a page boundary. Record tester, date, commit and evidence in test_cases.md.
+
+| ID | Steps | Expected |
+|---|---|---|
+| PG01 | On a disposable demo DB, open Products with at least 11 records; navigate directly and with Previous/Next. | 10 records on first page; remaining records on last; correct ranges and disabled boundary controls. |
+| PG02 | Create enough temporary categories and suppliers for two pages each. Repeat as ADMIN and USER. | Both lists paginate; existing ADMIN-only mutations remain unavailable to USER. |
+| PG03 | On Transaction History with at least 11 entries, use page numbers and Previous/Next. | No missing or duplicated rows across pages; newest-first order, correct total and range. |
+| PG04 | On a later page, search/filter Products, and filter history by product or own transactions; clear filters. | Results reset to page 1, reflect filters, show empty state for no match and avoid invalid pages. |
+| PG05 | On a disposable DB, create/edit/delete a catalog record, including a last-page record. | List and counts refresh correctly; actions and role restrictions remain intact. |
+| PG06 | Record a sale and a restock; try a rapid double click; check stock and history. | One movement per accepted submission, correct stock and refreshed history; B05 protection remains intact. |
+| PG07 | Check pagination at 1280 × 720 and run npm run build. | Controls are readable and fit the layout; production build succeeds. |

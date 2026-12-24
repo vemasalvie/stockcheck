@@ -7,8 +7,8 @@ Poom. Alvi owns analytics.py and the response builders introduced in PR #2.
 ## Windows setup
 
 Open PowerShell in the repository root (the folder containing backend/).
-The team targets Python 3.13. The recorded local test run used Python 3.11.5;
-Python 3.13 and second-laptop verification remain required before final release.
+The team targets Python 3.13. Python 3.13 and a second-laptop ZIP installation
+were verified in the earlier QA rounds; see docs/test_cases.md for dated evidence.
 
 ```powershell
 py -3.13 -m venv .venv
@@ -22,9 +22,8 @@ py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe backend\dev.py runserver 127.0.0.1:8000
 ```
 
-For the already-created Python 3.11 test environment, keep using its existing
-`.venv\Scripts\python.exe`; do not recreate it while testing. Do not treat that
-as completion of the team's Python 3.13 requirement.
+Use the Python 3.13 environment for final testing. Keep existing data backed up
+when changing environments.
 
 `init-env` creates an ignored backend/.env with a random signing key and random
 synthetic demo password. It does not print secrets or overwrite an existing .env.
@@ -78,7 +77,8 @@ versions. Test evidence and pending checks are in docs/BACKEND_HANDOFF.md.
   quantity, transaction_date YYYY-MM-DD. Never send user_id.
 - GET /api/transactions: product_id and mine=true filters; newest first.
 - GET /api/dashboard and POST /api/simulate follow Alvi's PDF response fields.
-- Money is integer fen, lists are unpaginated arrays, catalog edits use PATCH.
+- Money is integer fen, API lists are unpaginated arrays, catalog edits use PATCH.
+  The React catalog and transaction history paginate these arrays client-side.
 
 The complete 26 method/path operations, schemas and examples are in
 docs/D2_BACKEND_DESIGN.md. Implementation decisions are ticked in
@@ -94,9 +94,9 @@ SQLite IMMEDIATE transactions serialize writes; SELECT FOR UPDATE is not used
 as a substitute for unsupported SQLite row locks. Unexpected API exceptions
 produce a generic JSON error. Role checks use the database, not client role data.
 
-## Handoff limits
+## Release evidence
 
-This is a backend contribution, not Poom's complete final frontend/report ZIP.
-Poom still supplies wireframes, profile dialog, React pages and final D-2 layout.
-Python 3.13, offline second-laptop behavior and browser-page performance must be
-recorded separately. Tang's Q&A preparation is in docs/BACKEND_QA.md.
+The integrated frontend is in frontend/. The recorded Python 3.13, offline
+second-laptop and browser performance checks are in docs/test_cases.md.
+The separate course submission includes the reports and private setup README.
+Tang's Q&A preparation is in docs/BACKEND_QA.md.
